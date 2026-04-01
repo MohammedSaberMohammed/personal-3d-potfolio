@@ -2,7 +2,7 @@
   ============================================================
   SYNC IMPACT REPORT
   ============================================================
-  Version change: N/A -> 1.0.0 (initial ratification)
+  Version change: 1.0.0 -> 1.1.0 (added Phase Validation Gates)
 
   Modified principles: N/A (initial creation)
 
@@ -37,7 +37,7 @@
 
 # Mohammed Saber's 3D Portfolio Website Constitution
 
-> **Version**: 1.0.0 | **Ratified**: 2025-01-01 | **Last Amended**: 2026-04-01
+> **Version**: 1.1.0 | **Ratified**: 2025-01-01 | **Last Amended**: 2026-04-01
 > **Author**: Mohammed Saber Mohammed -- Senior Frontend Engineer & Tech Lead
 
 ---
@@ -158,11 +158,13 @@ Visitors MUST leave with no doubt about Mohammed's capability at the elite level
 The codebase is divided into two distinct layers that MUST never be mixed:
 
 **3D Canvas Layer** (`/components/canvas/`):
+
 - All R3F components, Three.js scene elements, shaders, and post-processing.
 - No Tailwind classes. No Framer Motion. No DOM manipulation.
 - Communicates with the UI layer exclusively via Zustand store.
 
 **2D UI Overlay Layer** (`/components/ui/`):
+
 - All HTML/CSS components that float above the canvas.
 - No Three.js imports. No R3F imports.
 - Reads scene state from Zustand; never drives the camera directly.
@@ -299,12 +301,12 @@ colors MUST be added to the design token system first.
 All four of Mohammed's substantive roles MUST be represented in the timeline
 orbit system:
 
-| Orbit | Role | Organization | Period |
-|-------|------|--------------|--------|
-| Inner | Frontend Developer Trainee / Freelance | SheenValue / Independent | 2016-2019 |
-| Mid-inner | Frontend Developer | TVTC | 2019-2020 |
-| Mid | Senior Frontend Engineer | Tamkeen Technologies | 2020-2022 |
-| Outer | Senior FE Engineer -> Frontend Lead | Ministry of Justice, KSA | 2022-Present |
+| Orbit     | Role                                   | Organization             | Period       |
+| --------- | -------------------------------------- | ------------------------ | ------------ |
+| Inner     | Frontend Developer Trainee / Freelance | SheenValue / Independent | 2016-2019    |
+| Mid-inner | Frontend Developer                     | TVTC                     | 2019-2020    |
+| Mid       | Senior Frontend Engineer               | Tamkeen Technologies     | 2020-2022    |
+| Outer     | Senior FE Engineer -> Frontend Lead    | Ministry of Justice, KSA | 2022-Present |
 
 Orbit speed increases with recency. The MoJ orbit is the most prominent --
 brightest, largest, most detailed.
@@ -314,14 +316,14 @@ brightest, largest, most detailed.
 The following projects MUST each be represented as a dedicated planet node
 with full detail:
 
-| Project | Planet Character | Key Highlight |
-|---------|-----------------|---------------|
-| **Najiz** | Largest -- government blue | 20+ microfrontend apps, 140 e-services, 177 courts |
-| **SAIP** | Gold -- intellectual property | IP hub for MENA, international compliance |
-| **Mnar** | Teal -- training marketplace | KSA-wide training platform, React Native integration |
-| **Tanafos** | Orange -- procurement | Electronic procurement platform, B2B/non-profit |
-| **GDPT Licenses** | Grey-green -- regulatory | Government e-services, TVTC compliance |
-| **NPM Packages** | Purple -- tools | react-infinite-scroll, protected-react-routes-generator |
+| Project           | Planet Character              | Key Highlight                                           |
+| ----------------- | ----------------------------- | ------------------------------------------------------- |
+| **Najiz**         | Largest -- government blue    | 20+ microfrontend apps, 140 e-services, 177 courts      |
+| **SAIP**          | Gold -- intellectual property | IP hub for MENA, international compliance               |
+| **Mnar**          | Teal -- training marketplace  | KSA-wide training platform, React Native integration    |
+| **Tanafos**       | Orange -- procurement         | Electronic procurement platform, B2B/non-profit         |
+| **GDPT Licenses** | Grey-green -- regulatory      | Government e-services, TVTC compliance                  |
+| **NPM Packages**  | Purple -- tools               | react-infinite-scroll, protected-react-routes-generator |
 
 Each planet's detail modal MUST include: project description, tech stack used,
 key achievements, Mohammed's specific role, and a link if publicly available.
@@ -373,14 +375,14 @@ These quantified achievements MUST NOT be buried. They deserve visual emphasis:
 
 **6.2 Performance Budgets**
 
-| Metric | Target |
-|--------|--------|
-| First Contentful Paint | < 1.5s |
-| Time to Interactive | < 3.0s |
-| 3D Scene First Render | < 3.0s |
-| Lighthouse Performance | >= 90 |
-| Lighthouse Accessibility | >= 90 |
-| Core Web Vitals (LCP) | < 2.5s |
+| Metric                   | Target          |
+| ------------------------ | --------------- |
+| First Contentful Paint   | < 1.5s          |
+| Time to Interactive      | < 3.0s          |
+| 3D Scene First Render    | < 3.0s          |
+| Lighthouse Performance   | >= 90           |
+| Lighthouse Accessibility | >= 90           |
+| Core Web Vitals (LCP)    | < 2.5s          |
 | Bundle Size (initial JS) | < 200KB gzipped |
 
 **6.3 Browser & Device Support**
@@ -401,6 +403,23 @@ These quantified achievements MUST NOT be buried. They deserve visual emphasis:
 - All magic numbers MUST be named constants with explanatory names.
 - Git commits MUST follow **Conventional Commits** specification:
   `feat:`, `fix:`, `perf:`, `refactor:`, `docs:`, `style:`, `test:`, `chore:`
+
+**6.5 Phase Validation Gates**
+
+After completing each implementation phase, the Playwright browser
+automation plugin MUST be used to visually verify the phase's acceptance
+criteria before proceeding to the next phase. This ensures incremental
+quality through live browser inspection:
+
+- **Phase completion** -- all tasks in the phase are implemented.
+- **Browser verification** -- use the Playwright MCP plugin to navigate
+  the running dev server, take screenshots, inspect the DOM/canvas, and
+  validate acceptance scenarios (Given/When/Then from spec.md).
+- **Gate pass** -- all acceptance scenarios for the phase MUST be visually
+  confirmed before the next phase begins. Failures MUST be resolved in
+  the current phase.
+- **Cumulative** -- later phases MUST NOT break earlier phase behavior.
+  Re-verify critical prior-phase scenarios when adding new functionality.
 
 ---
 
@@ -510,14 +529,14 @@ be documented and justified in the plan's Complexity Tracking table.
 
 ## Appendix A -- Glossary
 
-| Term | Definition |
-|------|------------|
-| **Canvas Layer** | All R3F/Three.js components inside the WebGL canvas |
-| **UI Layer** | HTML/CSS components overlaid on top of the canvas |
-| **Orbit Ring** | A 3D ring in the scene representing a career era |
-| **Planet Node** | A 3D sphere in the scene representing a specific project |
-| **Nebula Zone** | The 3D region representing the skills cluster |
-| **2D Fallback** | The non-WebGL version of the site for unsupported devices |
+| Term              | Definition                                                    |
+| ----------------- | ------------------------------------------------------------- |
+| **Canvas Layer**  | All R3F/Three.js components inside the WebGL canvas           |
+| **UI Layer**      | HTML/CSS components overlaid on top of the canvas             |
+| **Orbit Ring**    | A 3D ring in the scene representing a career era              |
+| **Planet Node**   | A 3D sphere in the scene representing a specific project      |
+| **Nebula Zone**   | The 3D region representing the skills cluster                 |
+| **2D Fallback**   | The non-WebGL version of the site for unsupported devices     |
 | **Scene Section** | A logical segment of the 3D experience (Hero, Timeline, etc.) |
 
 ## Appendix B -- File Structure Reference
@@ -579,5 +598,5 @@ my-3d-portfolio/
 
 ---
 
-**Version**: 1.0.0 | **Ratified**: 2025-01-01 | **Last Amended**: 2026-04-01
-*Mohammed Saber Mohammed -- Frontend Team Lead | Ministry of Justice, KSA*
+**Version**: 1.1.0 | **Ratified**: 2025-01-01 | **Last Amended**: 2026-04-01
+_Mohammed Saber Mohammed -- Frontend Team Lead | Ministry of Justice, KSA_

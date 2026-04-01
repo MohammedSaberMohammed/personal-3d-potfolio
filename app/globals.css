@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Constitution Art IV §4.2 — CSS Custom Properties */
+:root {
+  --bg-deep: #080c14;
+  --bg-surface: #0d1420;
+  --accent-cyan: #00d4ff;
+  --accent-violet: #7c3aed;
+  --accent-green: #10b981;
+  --text-primary: #e2e8f0;
+  --text-muted: #4a6080;
+}
+
+/* Base reset */
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent-cyan);
+  border-radius: 2px;
+}
+
+/* Focus states — WCAG 2.1 AA */
+*:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
