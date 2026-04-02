@@ -25,6 +25,18 @@ export interface WorkExperience {
   prominence: 'low' | 'medium' | 'high' | 'featured';
 }
 
+// ─── Wireframe Gallery ──────────────────────────────────────────────────────
+
+export type ShapeType =
+  | 'box'
+  | 'sphere'
+  | 'tetrahedron'
+  | 'torus'
+  | 'octahedron'
+  | 'dodecahedron'
+  | 'icosahedron'
+  | 'torusKnot';
+
 // ─── Projects ────────────────────────────────────────────────────────────────
 
 export interface Project {
@@ -50,6 +62,30 @@ export interface Project {
   planetScale: number;
   /** Which career era this project belongs to */
   eraId: string;
+  /** Short display project ID, e.g. "001" */
+  projectId: string;
+  /** Primary year the project was active */
+  year: number;
+  /** Wireframe sculpture geometry shape */
+  shape: ShapeType;
+  /** Primary neon stroke color (hex) */
+  color: string;
+  /** Size scale multiplier for the specimen box */
+  size: number;
+}
+
+// ─── Conveyor ────────────────────────────────────────────────────────────────
+
+export interface ConveyorItem {
+  project: Project;
+  /** World-space position [x, y, z] along the Z-spine */
+  position: [number, number, number];
+  /** Which side of the spine this box is on */
+  side: 'left' | 'right';
+  /** Normalized position 0–1 in the conveyor (0 = first, 1 = last) */
+  normalizedT: number;
+  /** Index in the projects array */
+  index: number;
 }
 
 // ─── Skills ──────────────────────────────────────────────────────────────────

@@ -277,11 +277,25 @@ function ProjectCard({ project, index, reduceMotion }: ProjectCardProps) {
       {/* Colored accent bar */}
       <div
         className="h-1 w-full flex-shrink-0"
-        style={{ backgroundColor: project.planetColor }}
+        style={{ backgroundColor: project.color || project.planetColor }}
         aria-hidden="true"
       />
 
       <div className="p-6 flex flex-col flex-1">
+        <div className="flex items-center gap-2 mb-2">
+          <span className="font-mono text-xs text-text-muted opacity-60">
+            PROJ_{project.projectId}
+          </span>
+          <span
+            className="font-mono text-xs px-1.5 py-0.5 rounded border"
+            style={{
+              borderColor: `${project.color || project.planetColor}40`,
+              color: project.color || project.planetColor,
+            }}
+          >
+            {project.shape?.toUpperCase() ?? 'SHAPE'}
+          </span>
+        </div>
         <h3 className="font-syne text-xl font-bold text-text-primary mb-1">{project.name}</h3>
         <p className="font-mono text-sm text-text-muted mb-4 leading-snug">{project.tagline}</p>
 

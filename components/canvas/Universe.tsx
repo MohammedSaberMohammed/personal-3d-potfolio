@@ -1,54 +1,65 @@
 'use client';
 
 /**
- * Universe.tsx — R3F Canvas root (background-only canvas layer).
+ * Universe.tsx — R3F Canvas root for the Wireframe Gallery.
  *
- * Active Theory scroll-driven architecture:
- * - This canvas is FIXED in the background (z-index: 0)
- * - HTML content sections scroll on top
- * - Contains ONLY: ScrollCameraRig, AbstractEnvironment, HeroOrb, PostFX
- * - NO content geometry (no orbit rings, project nodes, skill graphs, etc.)
+ * Scene architecture:
+ *   Layer 1: Background (PerspectiveGrid + DataDust)
+ *   Layer 2: Gallery (InfiniteConveyor → SpecimenBox → WireframeSculpture)
+ *             or Detail (ProjectDetailOrbit) when isInDetailView
+ *   Layer 3: Post-processing (PostFX)
  *
- * Constitution: Art II §2.5 — canvas↔UI communicate only via Zustand store.
+ * Canvas is FIXED in the background (z-index: 0).
+ * All canvas components communicate with UI only via Zustand store.
+ * Per constitution Art II §2.5, Art III §3.1.
  */
 
-import { lazy, Suspense } from 'react';
+import { Suspense, lazy } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
-import { SCENE, COLORS } from '@/lib/constants';
+import { COLORS, SCENE, THREE_COLORS } from '@/lib/constants';
 import { usePortfolioStore } from '@/store/usePortfolioStore';
 
-import ScrollCameraRig from './ScrollCameraRig';
-import HeroOrb from './HeroOrb';
-import PostFX from './PostFX';
+// Lazy-loaded scene components (added phase by phase)
+const PerspectiveGrid = lazy(() => import('./PerspectiveGrid'));
+const DataDust = lazy(() => import('./DataDust'));
+const InfiniteConveyor = lazy(() => import('./InfiniteConveyor'));
+const ProjectDetailOrbit = lazy(() => import('./ProjectDetailOrbit'));
+const PostFX = lazy(() => import('./PostFX'));
+const DiveController = lazy(() => import('./DiveController'));
 
-const AbstractEnvironment = lazy(() => import('./AbstractEnvironment'));
+interface UniverseProps {
+  /** 0–1 progress of entrance sequence (drives PerspectiveGrid draw-in) */
+  entranceProgress?: number;
+}
 
-export default function Universe() {
+export default function Universe({ entranceProgress = 1 }: UniverseProps) {
   const setPostFXEnabled = usePortfolioStore((s) => s.setPostFXEnabled);
+  const postFXEnabled = usePortfolioStore((s) => s.postFXEnabled);
+  const isInDetailView = usePortfolioStore((s) => s.isInDetailView);
 
   return (
     <Canvas
-      frameloop="always"
+      frameloop="demand"
       camera={{
         fov: SCENE.CAMERA_FOV,
         near: SCENE.CAMERA_NEAR,
         far: SCENE.CAMERA_FAR,
-        position: [0, 2, 14],
+        position: [0, 0, 0],
       }}
       gl={{
-        antialias: true,
+        antialias: false,
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.0,
         outputColorSpace: THREE.SRGBColorSpace,
       }}
       style={{ background: COLORS.BG_DEEP }}
     >
-      {/* Far fog — fades distant geometry into black */}
-      <fog attach="fog" args={[COLORS.BG_DEEP, 150, 400]} />
+      {/* Depth fog — fades distant geometry into the void */}
+      <fog attach="fog" args={[THREE_COLORS.BG_DEEP, 150, 400]} />
 
-      {/* Minimal white lighting */}
+      {/* Minimal ambient lighting — wireframe edges glow via shaders, not lights */}
       <ambientLight color="#ffffff" intensity={0.12} />
       <directionalLight
         color="#ffffff"
@@ -57,27 +68,45 @@ export default function Universe() {
         castShadow={false}
       />
 
-      {/* ── Abstract Background (lazy) ── */}
+      {/* ── Layer 1: Background ── */}
       <Suspense fallback={null}>
-        <AbstractEnvironment />
+        <PerspectiveGrid entranceProgress={entranceProgress} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <DataDust count={200} scrollVelocity={0} />
       </Suspense>
 
-      {/* ── Hero Orb — fades as user scrolls away ── */}
-      <HeroOrb />
+      {/* ── Layer 2: Gallery or Detail ── */}
+      {!isInDetailView && (
+        <Suspense fallback={null}>
+          <InfiniteConveyor />
+        </Suspense>
+      )}
+      {isInDetailView && (
+        <Suspense fallback={null}>
+          <ProjectDetailOrbit />
+        </Suspense>
+      )}
 
-      {/* ── Post-processing effects ── */}
-      <PostFX />
+      {/* ── Layer 3: Post-processing ── */}
+      {postFXEnabled && (
+        <Suspense fallback={null}>
+          <PostFX />
+        </Suspense>
+      )}
 
-      {/* PerformanceMonitor — auto-disables PostFX when FPS < 30 */}
+      {/* ── Dive / Exit controller (reads pendingDiveIndex/pendingExit from store) ── */}
+      <Suspense fallback={null}>
+        <DiveController />
+      </Suspense>
+
+      {/* Performance monitor — auto-disables PostFX when fps < 30 */}
       <PerformanceMonitor
         onDecline={() => setPostFXEnabled(false)}
         onIncline={() => setPostFXEnabled(true)}
         flipflops={3}
         threshold={0.75}
       />
-
-      {/* ── Scroll-driven camera ── */}
-      <ScrollCameraRig />
     </Canvas>
   );
 }

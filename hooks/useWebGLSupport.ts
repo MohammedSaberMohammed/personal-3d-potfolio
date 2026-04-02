@@ -68,10 +68,13 @@ export function useWebGLSupport(): WebGLSupportResult {
         // Cache read failed — proceed with detection
       }
 
-      // Step 3: Run detect-gpu
+      // Step 3: Run detect-gpu with 1500ms timeout to avoid blocking LCP
       try {
         const { getGPUTier } = await import('detect-gpu');
-        const gpuTierResult = await getGPUTier();
+        const timeout = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('detect-gpu timeout')), 1500)
+        );
+        const gpuTierResult = await Promise.race([getGPUTier(), timeout]);
         if (cancelled) return;
 
         const tier = gpuTierResult.tier;

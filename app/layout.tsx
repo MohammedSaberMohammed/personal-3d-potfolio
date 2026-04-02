@@ -95,6 +95,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${syne.variable} ${jetbrainsMono.variable}`}>
       <head>
+        {/* Preconnect to detect-gpu benchmark CDN to reduce GPU tier detection latency */}
+        <link rel="preconnect" href="https://unpkg.com" crossOrigin="anonymous" />
         <Script
           id="person-jsonld"
           type="application/ld+json"

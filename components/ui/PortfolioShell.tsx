@@ -1,41 +1,38 @@
 'use client';
 
 /**
- * PortfolioShell.tsx — UI orchestration layer.
+ * PortfolioShell.tsx — UI orchestration layer for the Wireframe Gallery.
  *
- * Active Theory scroll-driven architecture:
- * - Fixed 3D canvas as background (z-index: 0)
- * - Scrollable HTML content on top (z-index: 1)
- * - useScrollProgress writes to store; ScrollCameraRig reads from store
+ * Architecture:
+ *   - Fixed 3D canvas at z-index:0 (background)
+ *   - GalleryHUD + EntranceOverlay + RingCursor fixed overlays (z-index:50+)
+ *   - No scrollable HTML content — navigation is virtual (Zustand progress)
  *
- * Constitution: Art II §2.5 — canvas↔UI communicate only via Zustand store.
+ * Layer rules (Art III §3.1):
+ *   - Canvas reads store only
+ *   - UI writes store only
+ *   - No cross-layer imports
+ *
+ * Hooks mounted here write to the store; canvas components read from it.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { usePortfolioStore } from '@/store/usePortfolioStore';
 import { useWebGLSupport } from '@/hooks/useWebGLSupport';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { useScrollProgress } from '@/hooks/useScrollProgress';
-import { useMouseParallax } from '@/hooks/useMouseParallax';
-import { useSectionObserver } from '@/hooks/useSectionObserver';
-import { TIMING } from '@/lib/constants';
+import { useConveyorScroll } from '@/hooks/useConveyorScroll';
+import { useMousePosition } from '@/hooks/useMousePosition';
 import { projects } from '@/data/projects';
-import { logger } from '@/lib/logger';
+import { TIMING } from '@/lib/constants';
 
 import LoadingScreen from './LoadingScreen';
 import FallbackPortfolio from './FallbackPortfolio';
 import { CanvasErrorBoundary } from './CanvasErrorBoundary';
-import { CursorGlow } from './CursorGlow';
-import { HeaderNav } from './HeaderNav';
-import { MobileNav } from './MobileNav';
-import { HeroSection } from './sections/HeroSection';
-import { ExperienceSection } from './sections/ExperienceSection';
-import { AchievementsSection } from './sections/AchievementsSection';
-import { ProjectsSection } from './sections/ProjectsSection';
-import { SkillsSection } from './sections/SkillsSection';
-import { ContactSection } from './sections/ContactSection';
-import { Footer } from './Footer';
+import RingCursor from './RingCursor';
+import GalleryHUD from './GalleryHUD';
+import EntranceOverlay from './EntranceOverlay';
+import DetailBackButton from './DetailBackButton';
 
 const Universe = dynamic(() => import('@/components/canvas/Universe'), {
   ssr: false,
@@ -43,6 +40,7 @@ const Universe = dynamic(() => import('@/components/canvas/Universe'), {
 });
 
 interface PortfolioShellProps {
+  /** Project slug from deep-link route /projects/[slug] */
   initialProjectSlug?: string;
 }
 
@@ -52,47 +50,51 @@ export default function PortfolioShell({ initialProjectSlug }: PortfolioShellPro
 
   const isLoading = usePortfolioStore((s) => s.isLoading);
   const is3DMode = usePortfolioStore((s) => s.is3DMode);
-  const activeScene = usePortfolioStore((s) => s.activeScene);
+  const isDiving = usePortfolioStore((s) => s.isDiving);
+  const isInDetailView = usePortfolioStore((s) => s.isInDetailView);
+  const isEntranceComplete = usePortfolioStore((s) => s.isEntranceComplete);
   const setLoading = usePortfolioStore((s) => s.setLoading);
   const set3DMode = usePortfolioStore((s) => s.set3DMode);
-  const scrollToSection = usePortfolioStore((s) => s.scrollToSection);
+  const setEntranceComplete = usePortfolioStore((s) => s.setEntranceComplete);
+  const setTargetProgress = usePortfolioStore((s) => s.setTargetProgress);
 
-  // Scroll-driven hooks — bridge DOM events to canvas
-  useScrollProgress();
-  useMouseParallax();
-  useSectionObserver();
+  // Entrance animation progress passed down to PerspectiveGrid via Universe (0–1)
+  const [entranceProgress, setEntranceProgress] = useState(0);
+  const entranceRafRef = useRef<number | null>(null);
+  const entranceStartRef = useRef<number | null>(null);
+  const GRID_DURATION_MS = 1500; // matches EntranceOverlay PHASE_DURATIONS.grid
+
+  // Virtual scroll and mouse position — write to store
+  useConveyorScroll(projects.length);
+  useMousePosition();
 
   // Dismiss loading screen after GPU detection + minimum display time
   useEffect(() => {
     if (!isDetecting) {
       const timer = setTimeout(() => {
         setLoading(false);
-        logger.info(`Mode: ${is3DMode ? '3D' : '2D fallback'}`, 'PortfolioShell');
       }, TIMING.LOADING_MIN_MS);
       return () => clearTimeout(timer);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDetecting, setLoading]);
 
-  // Handle deep-link project navigation — scroll to the project card
+  // Deep-link: position gallery at the matching project on first load
   useEffect(() => {
-    if (initialProjectSlug && !isLoading) {
-      const proj = projects.find((p) => p.slug === initialProjectSlug);
-      if (proj) {
-        scrollToSection('projects');
-        setTimeout(() => {
-          document
-            .getElementById(proj.slug)
-            ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 600);
-      }
+    if (!initialProjectSlug || isLoading) return;
+    const index = projects.findIndex((p) => p.slug === initialProjectSlug);
+    if (index >= 0) {
+      const progress = index / (projects.length - 1);
+      setTargetProgress(progress);
     }
-  }, [initialProjectSlug, isLoading, scrollToSection]);
+  }, [initialProjectSlug, isLoading, setTargetProgress]);
 
-  // 2D fallback
+  // 2D fallback — render before 3D is confirmed
   if (!isDetecting && !is3DMode) {
     return <FallbackPortfolio />;
   }
+
+  // HUD visible: entrance done, not diving, not in detail
+  const hudVisible = isEntranceComplete && !isDiving && !isInDetailView;
 
   return (
     <div data-app-ready={!isLoading ? 'true' : undefined}>
@@ -102,60 +104,49 @@ export default function PortfolioShell({ initialProjectSlug }: PortfolioShellPro
       {!isLoading && is3DMode && (
         <>
           {/* ── Fixed 3D background canvas ── */}
-          <div style={{ position: 'fixed', inset: 0, zIndex: 0 }} aria-hidden="true">
+          <div aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: 0 }}>
             <CanvasErrorBoundary onFallback={() => set3DMode(false)}>
-              <Universe />
+              <Universe entranceProgress={entranceProgress} />
             </CanvasErrorBoundary>
           </div>
 
-          {/* ── Vignette overlay ── */}
-          <div
-            aria-hidden="true"
-            style={{
-              position: 'fixed',
-              inset: 0,
-              background:
-                'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.5) 100%)',
-              pointerEvents: 'none',
-              zIndex: 1,
-            }}
-          />
+          {/* ── Entrance sequence controller ── */}
+          {!isEntranceComplete && (
+            <EntranceOverlay
+              onComplete={() => {
+                setEntranceComplete();
+                setEntranceProgress(1);
+                if (entranceRafRef.current !== null) {
+                  cancelAnimationFrame(entranceRafRef.current);
+                }
+              }}
+              onPhaseChange={(phase) => {
+                // When grid phase starts, animate entranceProgress 0→1 over GRID_DURATION_MS
+                if (phase === 'grid') {
+                  entranceStartRef.current = performance.now();
+                  const animateGrid = (now: number) => {
+                    const elapsed = now - (entranceStartRef.current ?? now);
+                    const p = Math.min(1, elapsed / GRID_DURATION_MS);
+                    setEntranceProgress(p);
+                    if (p < 1) {
+                      entranceRafRef.current = requestAnimationFrame(animateGrid);
+                    }
+                  };
+                  entranceRafRef.current = requestAnimationFrame(animateGrid);
+                }
+              }}
+              skipAnimation={false}
+            />
+          )}
 
-          {/* ── Fixed nav + mobile overlay ── */}
-          <HeaderNav />
-          <MobileNav />
-          <CursorGlow />
+          {/* ── Fixed HUD overlay ── */}
+          <GalleryHUD visible={hudVisible} projects={projects} />
 
-          {/* ── Scrollable HTML content ── */}
-          <main style={{ position: 'relative', zIndex: 2 }}>
-            <HeroSection />
-            <ExperienceSection />
-            <AchievementsSection />
-            <ProjectsSection />
-            <SkillsSection />
-            <ContactSection />
-            <Footer />
-          </main>
+          {/* ── Custom ring cursor ── */}
+          <RingCursor />
 
-          {/* aria-live region — section announcements */}
-          <div
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-            style={{
-              position: 'absolute',
-              width: '1px',
-              height: '1px',
-              padding: 0,
-              margin: '-1px',
-              overflow: 'hidden',
-              clip: 'rect(0,0,0,0)',
-              whiteSpace: 'nowrap',
-              border: 0,
-            }}
-          >
-            {activeScene ? `Now viewing: ${activeScene} section` : ''}
-          </div>
+          {/* ── Back button (detail view only) ── */}
+          <DetailBackButton />
         </>
       )}
     </div>

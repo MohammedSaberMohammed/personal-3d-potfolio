@@ -13,6 +13,14 @@ const nextConfig = {
     '@react-three/drei',
     '@react-three/postprocessing',
   ],
+  webpack(config) {
+    // Import .glsl shader files as raw strings (no extra package required)
+    config.module.rules.push({
+      test: /\.glsl$/,
+      type: 'asset/source',
+    });
+    return config;
+  },
 };
 
 export default withBundleAnalyzer(nextConfig);

@@ -47,6 +47,11 @@ export const projects: Project[] = [
     planetColor: '#2563eb',
     planetScale: 1.8,
     eraId: 'moj',
+    projectId: '001',
+    year: 2024,
+    shape: 'box',
+    color: '#00F0FF',
+    size: 3,
   },
 
   {
@@ -82,6 +87,11 @@ export const projects: Project[] = [
     planetColor: '#d97706',
     planetScale: 1.2,
     eraId: 'tamkeen',
+    projectId: '002',
+    year: 2023,
+    shape: 'sphere',
+    color: '#FFD700',
+    size: 2.5,
   },
 
   {
@@ -114,6 +124,11 @@ export const projects: Project[] = [
     planetColor: '#0d9488',
     planetScale: 1.1,
     eraId: 'tamkeen',
+    projectId: '003',
+    year: 2023,
+    shape: 'torus',
+    color: '#00C8A0',
+    size: 2.5,
   },
 
   {
@@ -146,6 +161,11 @@ export const projects: Project[] = [
     planetColor: '#ea580c',
     planetScale: 1.0,
     eraId: 'tamkeen',
+    projectId: '004',
+    year: 2022,
+    shape: 'tetrahedron',
+    color: '#FF7040',
+    size: 2.2,
   },
 
   {
@@ -170,6 +190,11 @@ export const projects: Project[] = [
     planetColor: '#4b7a5a',
     planetScale: 0.9,
     eraId: 'tvtc',
+    projectId: '005',
+    year: 2021,
+    shape: 'octahedron',
+    color: '#80C070',
+    size: 2.0,
   },
 
   {
@@ -196,5 +221,10 @@ export const projects: Project[] = [
     planetColor: '#7c3aed',
     planetScale: 0.8,
     eraId: 'sheenvalue-freelance',
+    projectId: '006',
+    year: 2020,
+    shape: 'torusKnot',
+    color: '#A060FF',
+    size: 1.8,
   },
 ];
