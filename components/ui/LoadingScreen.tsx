@@ -78,7 +78,7 @@ export default function LoadingScreen({ isComplete = false }: LoadingScreenProps
                 color: 'var(--accent-cyan)',
               }}
             >
-              Initializing The Code Universe
+              Loading Portfolio
             </p>
           </motion.div>
 

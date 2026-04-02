@@ -1,56 +1,53 @@
 'use client';
 
 /**
- * Post-processing pipeline.
- * Bloom, Vignette, ChromaticAberration via @react-three/postprocessing.
- * Per research.md R5, constants POST_FX.
+ * PostFX.tsx — Safe post-processing pipeline.
+ *
+ * Critical: NO mipmapBlur on Bloom — this caused black screens in feature 001.
+ * Effects:
+ * - Bloom: intensity 0.15, threshold 0.9, NO mipmapBlur
+ * - ChromaticAberration: static subtle offset
+ * - Vignette: darkness 0.5
+ *
+ * Reads postFXEnabled from store — unmounts entire EffectComposer when disabled.
  */
 
-import { useMemo } from 'react';
+import { useRef } from 'react';
 import { EffectComposer, Bloom, Vignette, ChromaticAberration } from '@react-three/postprocessing';
 import { BlendFunction } from 'postprocessing';
-import { Vector2 } from 'three';
+import * as THREE from 'three';
+import { usePortfolioStore } from '@/store/usePortfolioStore';
 import { POST_FX } from '@/lib/constants';
 
-interface PostFXProps {
-  /** Disable heavy effects on low-end devices / prefers-reduced-motion */
-  reducedQuality?: boolean;
-}
+export default function PostFX() {
+  const postFXEnabled = usePortfolioStore((s) => s.postFXEnabled);
+  const offsetRef = useRef(new THREE.Vector2(POST_FX.CHROMATIC_OFFSET, POST_FX.CHROMATIC_OFFSET));
 
-/**
- * PostFX — configures the post-processing pipeline for the scene.
- * Must be a direct child of <Canvas>.
- */
-export default function PostFX({ reducedQuality = false }: PostFXProps) {
-  // Memoize Vector2 to prevent EffectComposer from reprocessing on every render
-  const chromaticOffset = useMemo(
-    () =>
-      new Vector2(
-        reducedQuality ? 0 : POST_FX.CHROMATIC_OFFSET,
-        reducedQuality ? 0 : POST_FX.CHROMATIC_OFFSET
-      ),
-    [reducedQuality]
-  );
+  if (!postFXEnabled) return null;
 
   return (
-    <EffectComposer>
-      {/* Bloom — makes emissive objects glow cinematically */}
+    <EffectComposer multisampling={0}>
+      {/* Bloom — NO mipmapBlur (causes black screen issue from feature 001) */}
       <Bloom
         intensity={POST_FX.BLOOM_INTENSITY}
         luminanceThreshold={POST_FX.BLOOM_THRESHOLD}
-        luminanceSmoothing={0.9}
-        mipmapBlur
+        luminanceSmoothing={POST_FX.BLOOM_SMOOTHING}
+        mipmapBlur={false}
       />
 
-      {/* Vignette — cinematic framing */}
+      {/* Vignette — subtle cinematic edge darkening */}
       <Vignette
         offset={POST_FX.VIGNETTE_OFFSET}
         darkness={POST_FX.VIGNETTE_DARKNESS}
         blendFunction={BlendFunction.NORMAL}
       />
 
-      {/* Chromatic Aberration — subtle lens realism (zero offset in reduced quality) */}
-      <ChromaticAberration offset={chromaticOffset} radialModulation={false} modulationOffset={0} />
+      {/* Chromatic Aberration — static subtle offset */}
+      <ChromaticAberration
+        offset={offsetRef.current}
+        radialModulation={false}
+        modulationOffset={0}
+      />
     </EffectComposer>
   );
 }

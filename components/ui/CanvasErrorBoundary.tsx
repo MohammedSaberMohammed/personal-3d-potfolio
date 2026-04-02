@@ -54,7 +54,7 @@ export class CanvasErrorBoundary extends Component<Props, State> {
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            background: '#080c14',
+            background: '#050a15',
             color: '#e2e8f0',
             fontFamily: 'monospace',
             padding: '2rem',
@@ -62,21 +62,21 @@ export class CanvasErrorBoundary extends Component<Props, State> {
             gap: '1.5rem',
           }}
         >
-          <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#00d4ff' }}>
+          <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#00b4d8' }}>
             3D Scene Failed to Load
           </p>
-          <p style={{ color: '#4a6080', maxWidth: '400px', fontSize: '0.875rem' }}>
+          <p style={{ color: '#64748b', maxWidth: '400px', fontSize: '0.875rem' }}>
             The 3D experience encountered an error. You can retry or switch to the 2D portfolio.
           </p>
           {process.env.NODE_ENV === 'development' && (
             <pre
               style={{
-                background: '#0d1420',
+                background: '#0a1220',
                 border: '1px solid rgba(255,255,255,0.1)',
                 borderRadius: '4px',
                 padding: '1rem',
                 fontSize: '0.75rem',
-                color: '#4a6080',
+                color: '#64748b',
                 maxWidth: '500px',
                 overflow: 'auto',
                 textAlign: 'left',
@@ -91,8 +91,8 @@ export class CanvasErrorBoundary extends Component<Props, State> {
               onClick={this.handleRetry}
               style={{
                 padding: '0.625rem 1.5rem',
-                background: '#00d4ff',
-                color: '#080c14',
+                background: '#00b4d8',
+                color: '#050a15',
                 border: 'none',
                 borderRadius: '4px',
                 cursor: 'pointer',

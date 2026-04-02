@@ -1,65 +1,67 @@
 /**
- * CatmullRomCurve3 spline defining the camera's path through all 5 scene sections.
- * The curve has keyframe positions and lookAt targets for each section.
- * Per research.md R1 — GSAP ScrollTrigger reads scrollProgress and samples this curve.
+ * Continuous scroll-driven camera path.
  *
- * Scene layout (approximate coordinates):
- * - Hero:     Camera close to center, looking at sun core
- * - Timeline: Camera pulls back, looking at orbital rings
- * - Projects: Camera moves to project orbit plane
- * - Skills:   Camera moves to nebula zone
- * - Contact:  Camera descends to docking station
+ * Defines a CatmullRomCurve3 spline through 5 keyframes — one per section.
+ * getCameraAtProgress(t) returns the interpolated {position, lookAt} at any
+ * scroll progress t ∈ [0, 1].
+ *
+ * Active Theory architecture: camera follows scroll rather than snapping to
+ * discrete section positions.
  */
 
 import * as THREE from 'three';
-import { SECTION_SCROLL_POSITIONS } from '@/lib/constants';
 
-/** Camera positions at each scene section */
-const CAMERA_POSITIONS: THREE.Vector3[] = [
-  new THREE.Vector3(0, 2, 18), // Hero — close to sun core
-  new THREE.Vector3(10, 8, 35), // Timeline — pulled back to see orbital rings
-  new THREE.Vector3(20, 4, 28), // Projects — planet orbit plane
-  new THREE.Vector3(-15, 12, 40), // Skills — nebula zone
-  new THREE.Vector3(0, -5, 22), // Contact — docking station below
-];
-
-/** Camera lookAt targets at each scene section */
-const LOOK_AT_TARGETS: THREE.Vector3[] = [
-  new THREE.Vector3(0, 0, 0), // Hero — looking at sun core
-  new THREE.Vector3(0, 0, 0), // Timeline — looking at orbital system center
-  new THREE.Vector3(15, 0, 0), // Projects — looking at project orbit zone
-  new THREE.Vector3(-10, 5, 10), // Skills — looking into nebula
-  new THREE.Vector3(0, -8, 0), // Contact — looking at docking station
-];
-
-/** Camera spline path through all sections */
-export const cameraPath = new THREE.CatmullRomCurve3(CAMERA_POSITIONS, false, 'catmullrom', 0.5);
-
-/** LookAt spline — camera orientation follows this path */
-export const lookAtPath = new THREE.CatmullRomCurve3(LOOK_AT_TARGETS, false, 'catmullrom', 0.5);
+// ─── Keyframes ────────────────────────────────────────────────────────────────
 
 /**
- * Sample camera position and lookAt for a given scroll progress [0, 1].
- * Accepts optional pre-allocated target vectors to avoid per-call allocations.
- *
- * @param progress       - Scroll progress clamped to [0, 1]
- * @param positionTarget - Reusable Vector3 to receive position (allocated if omitted)
- * @param lookAtTarget   - Reusable Vector3 to receive lookAt  (allocated if omitted)
- * @returns The same target vectors, filled with new values
+ * Camera keyframes at t = 0, 0.25, 0.5, 0.75, 1.0
+ * Positions and lookAt targets for each scroll waypoint.
  */
-export function sampleCameraPath(
-  progress: number,
-  positionTarget: THREE.Vector3 = new THREE.Vector3(),
-  lookAtTarget: THREE.Vector3 = new THREE.Vector3()
-): { position: THREE.Vector3; lookAt: THREE.Vector3 } {
-  const t = Math.max(0, Math.min(1, progress));
-  cameraPath.getPoint(t, positionTarget);
-  lookAtPath.getPoint(t, lookAtTarget);
-  return { position: positionTarget, lookAt: lookAtTarget };
+const POSITION_KEYFRAMES: [number, number, number][] = [
+  [0, 2, 14], // t=0.00 — Hero: close to orb, eye level
+  [8, 6, 20], // t=0.25 — Experience: pulled back and up
+  [-6, 3, 18], // t=0.50 — Work: slight left swing
+  [4, 8, 22], // t=0.75 — Skills: elevated viewpoint
+  [0, 4, 16], // t=1.00 — Contact: center, medium depth
+];
+
+const LOOKAT_KEYFRAMES: [number, number, number][] = [
+  [0, 0, 0], // Hero: looking at orb center
+  [0, 0, 0], // Experience: still centered
+  [-2, 0, 0], // Work: slight left offset
+  [0, 2, 0], // Skills: looking slightly up
+  [0, -2, 0], // Contact: looking slightly down
+];
+
+// ─── Splines ─────────────────────────────────────────────────────────────────
+
+const positionSpline = new THREE.CatmullRomCurve3(
+  POSITION_KEYFRAMES.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
+  false,
+  'catmullrom',
+  0.5
+);
+
+const lookAtSpline = new THREE.CatmullRomCurve3(
+  LOOKAT_KEYFRAMES.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
+  false,
+  'catmullrom',
+  0.5
+);
+
+// ─── Public API ───────────────────────────────────────────────────────────────
+
+/**
+ * Get interpolated camera position and lookAt for a given scroll progress.
+ * @param t — scroll progress in [0, 1]
+ */
+export function getCameraAtProgress(t: number): {
+  position: THREE.Vector3;
+  lookAt: THREE.Vector3;
+} {
+  const clamped = Math.max(0, Math.min(1, t));
+  return {
+    position: positionSpline.getPoint(clamped),
+    lookAt: lookAtSpline.getPoint(clamped),
+  };
 }
-
-/**
- * Scroll progress values for GSAP ScrollTrigger timeline labels.
- * Each value corresponds to when the camera should be "at" that section.
- */
-export const SCROLL_LABELS = SECTION_SCROLL_POSITIONS;

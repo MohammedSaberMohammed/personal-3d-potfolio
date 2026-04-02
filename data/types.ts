@@ -107,6 +107,19 @@ export interface Achievement {
   eraId?: string;
 }
 
+// ─── Contact Info ────────────────────────────────────────────────────────────
+
+export interface ContactInfo {
+  /** Primary email address (displayed as mailto link) */
+  email: string;
+  /** City/country display text */
+  location: string;
+  /** External profile links */
+  socialLinks: SocialLink[];
+  /** Optional URL to downloadable CV/resume */
+  resumeUrl?: string;
+}
+
 // ─── Site Meta ───────────────────────────────────────────────────────────────
 
 export interface SiteMeta {

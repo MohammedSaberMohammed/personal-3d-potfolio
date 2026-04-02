@@ -6,8 +6,6 @@
  *
  * @returns Average FPS measured during the benchmark, or null if WebGL unavailable
  */
-import { TIMING } from '@/lib/constants';
-
 export async function runGPUBenchmark(): Promise<number | null> {
   if (typeof window === 'undefined') return null;
 
@@ -19,7 +17,7 @@ export async function runGPUBenchmark(): Promise<number | null> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const gl = rawGl as WebGLRenderingContext;
 
-  const frameCount = TIMING.BENCHMARK_FRAMES;
+  const frameCount = 50; // fixed benchmark frame count
   const frameTimes: number[] = [];
 
   // Simple vertex shader — rotating cube approximated as 2 triangles

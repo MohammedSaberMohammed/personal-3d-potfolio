@@ -9,14 +9,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Constitution Art IV §4.2 — Core Palette
-        'bg-deep': '#080c14',
-        'bg-surface': '#0d1420',
-        'accent-cyan': '#00d4ff',
+        // Active Theory monochrome palette
+        'bg-deep': '#000000',
+        'bg-surface': '#0a0a0a',
+        'accent-cyan': '#ffffff',
         'accent-violet': '#7c3aed',
         'accent-green': '#10b981',
         'text-primary': '#e2e8f0',
-        'text-muted': '#4a6080',
+        'text-muted': '#555555',
       },
       fontFamily: {
         syne: ['var(--font-syne)', 'sans-serif'],

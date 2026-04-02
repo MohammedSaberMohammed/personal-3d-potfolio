@@ -13,15 +13,6 @@ const nextConfig = {
     '@react-three/drei',
     '@react-three/postprocessing',
   ],
-  // GLSL shader file support
-  webpack: (config) => {
-    config.module.rules.push({
-      test: /\.(glsl|vs|fs|vert|frag)$/,
-      use: 'raw-loader',
-      exclude: /node_modules/,
-    });
-    return config;
-  },
 };
 
 export default withBundleAnalyzer(nextConfig);

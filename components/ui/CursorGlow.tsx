@@ -57,8 +57,8 @@ export function CursorGlow() {
         const sz = active ? 52 : 34;
         ring.style.width = `${sz}px`;
         ring.style.height = `${sz}px`;
-        ring.style.borderColor = active ? 'rgba(0, 212, 255, 0.9)' : 'rgba(0, 212, 255, 0.35)';
-        ring.style.background = active ? 'rgba(0, 212, 255, 0.06)' : 'transparent';
+        ring.style.borderColor = active ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.35)';
+        ring.style.background = active ? 'rgba(255, 255, 255, 0.06)' : 'transparent';
       }
 
       rafId = requestAnimationFrame(tick);
@@ -90,8 +90,8 @@ export function CursorGlow() {
           width: 6,
           height: 6,
           borderRadius: '50%',
-          background: '#00d4ff',
-          boxShadow: '0 0 8px #00d4ff, 0 0 20px rgba(0,212,255,0.5)',
+          background: '#ffffff',
+          boxShadow: '0 0 8px #ffffff, 0 0 20px rgba(255,255,255,0.3)',
           transform: 'translate(-50%, -50%)',
           pointerEvents: 'none',
           zIndex: 9999,
@@ -109,7 +109,7 @@ export function CursorGlow() {
           width: 34,
           height: 34,
           borderRadius: '50%',
-          border: '1px solid rgba(0, 212, 255, 0.35)',
+          border: '1px solid rgba(255, 255, 255, 0.35)',
           transform: 'translate(-50%, -50%)',
           pointerEvents: 'none',
           zIndex: 9998,

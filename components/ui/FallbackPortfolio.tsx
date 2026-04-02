@@ -16,7 +16,6 @@ import { projects } from '@/data/projects';
 import { skillGroups } from '@/data/skills';
 import { achievements } from '@/data/achievements';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { AudioToggle } from '@/components/ui/AudioToggle';
 import type { WorkExperience, Project, SkillGroup, SocialLink, Achievement } from '@/data/types';
 
 // ─── Animation helpers ────────────────────────────────────────────────────────
@@ -122,15 +121,7 @@ function HeroSection({ reduceMotion }: { reduceMotion: boolean }) {
           {personal.bio}
         </motion.p>
 
-        <motion.div
-          custom={4}
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          className="mt-6"
-        >
-          <AudioToggle />
-        </motion.div>
+        {/* Audio removed per feature 002 */}
       </div>
     </section>
   );

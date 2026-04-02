@@ -43,3 +43,6 @@ test-results/
 
 # Misc
 *.log
+
+# Local Netlify folder
+.netlify

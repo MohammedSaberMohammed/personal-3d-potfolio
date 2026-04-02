@@ -1,111 +1,84 @@
 /**
  * Zustand global state store — the SOLE communication channel between
  * the Canvas layer and the UI overlay layer.
- * Per contracts/store-contract.md and constitution Art II §2.5, Art III §3.1.
+ * Per constitution Art II §2.5, Art III §3.1.
  *
- * State shape follows PortfolioState interface from data-model.md.
+ * Active Theory scroll-driven architecture:
+ * - scrollProgress (0-1) bridges DOM scroll events to canvas camera
+ * - mousePosition drives subtle camera parallax
+ * - activeScene is set by IntersectionObserver (useSectionObserver hook)
  */
 
 import { create } from 'zustand';
 import type { SectionName } from '@/lib/constants';
+import { SECTION_NAMES } from '@/lib/constants';
 
 // ─── State Shape ─────────────────────────────────────────────────────────────
 
 interface PortfolioState {
-  // ── Scene State ──
-  /** Scroll progress [0, 1] — updated by useScrollCamera */
+  // ── Scroll State ──
+  /** Normalized scroll progress (0 = top, 1 = bottom) — written by DOM, read by canvas */
   scrollProgress: number;
-  /** Currently active scene section */
+  setScrollProgress: (p: number) => void;
+
+  // ── Mouse State ──
+  /** Normalized mouse position (-1..1 each axis) — for camera parallax */
+  mousePosition: { x: number; y: number };
+  setMousePosition: (x: number, y: number) => void;
+
+  // ── Scene State ──
+  /** Current visible section — set by IntersectionObserver */
   activeScene: SectionName;
-  /** GSAP camera target position */
-  cameraTarget: { x: number; y: number; z: number };
-  /** R3F render loop mode — switched to "demand" when idle to save GPU */
-  frameloop: 'always' | 'demand';
+  setActiveScene: (scene: SectionName) => void;
+
+  // ── Visual State ──
+  /** PostFX enabled — auto-disabled on low FPS */
+  postFXEnabled: boolean;
+  setPostFXEnabled: (enabled: boolean) => void;
 
   // ── UI State ──
   /** Whether the loading screen is visible */
   isLoading: boolean;
+  setLoading: (loading: boolean) => void;
   /** Whether 3D mode is active (vs 2D fallback) */
   is3DMode: boolean;
-  /** Currently selected project slug (null = none) */
-  selectedProject: string | null;
-  /** Whether the project modal is open */
-  isModalOpen: boolean;
-  /** Whether ambient audio is playing */
-  isAudioEnabled: boolean;
-
-  // ── Actions ──
-  /**
-   * Atomically update all scroll-derived state in a single set() call.
-   * Guarantees scrollProgress, activeScene, and cameraTarget are never
-   * observed in an intermediate state. Per store invariant #4.
-   */
-  updateScrollState: (
-    progress: number,
-    scene: SectionName,
-    cameraTarget: { x: number; y: number; z: number }
-  ) => void;
-  setScrollProgress: (progress: number) => void;
-  setActiveScene: (scene: SectionName) => void;
-  setCameraTarget: (target: { x: number; y: number; z: number }) => void;
-  setFrameloop: (mode: 'always' | 'demand') => void;
-  setLoading: (loading: boolean) => void;
   set3DMode: (is3D: boolean) => void;
-  /** Atomically select project and open modal — per store invariant #1 */
-  selectProject: (slug: string) => void;
-  /** Close modal and clear selection */
-  closeModal: () => void;
-  toggleAudio: () => void;
+  /** Mobile hamburger menu open state */
+  isMobileNavOpen: boolean;
+  setMobileNavOpen: (open: boolean) => void;
+
+  // ── Navigation Actions ──
+  /** Smooth-scroll to a section element by name */
+  scrollToSection: (section: SectionName) => void;
 }
 
 // ─── Store ───────────────────────────────────────────────────────────────────
 
-/**
- * Global portfolio state store.
- *
- * Store Invariants (from contracts/store-contract.md):
- * 1. selectProject must atomically set selectedProject + isModalOpen = true
- * 2. scrollProgress is always clamped to [0, 1]
- * 3. is3DMode is set once during initialization, never toggled mid-session
- * 4. activeScene auto-updates whenever scrollProgress crosses section threshold
- */
 export const usePortfolioStore = create<PortfolioState>((set) => ({
-  // Initial state
   scrollProgress: 0,
+  setScrollProgress: (p) => set({ scrollProgress: p }),
+
+  mousePosition: { x: 0, y: 0 },
+  setMousePosition: (x, y) => set({ mousePosition: { x, y } }),
+
   activeScene: 'hero',
-  cameraTarget: { x: 0, y: 0, z: 10 },
-  frameloop: 'always',
-  isLoading: true,
-  is3DMode: false,
-  selectedProject: null,
-  isModalOpen: false,
-  isAudioEnabled: false,
-
-  // Atomic scroll state update — single set() call guarantees consistency
-  updateScrollState: (progress, scene, cameraTarget) =>
-    set({
-      scrollProgress: Math.max(0, Math.min(1, progress)),
-      activeScene: scene,
-      cameraTarget,
-    }),
-
-  // Individual setters retained for backward compatibility
-  setScrollProgress: (progress) => set({ scrollProgress: Math.max(0, Math.min(1, progress)) }),
-
   setActiveScene: (scene) => set({ activeScene: scene }),
 
-  setCameraTarget: (target) => set({ cameraTarget: target }),
+  postFXEnabled: true,
+  setPostFXEnabled: (enabled) => set({ postFXEnabled: enabled }),
 
-  setFrameloop: (mode) => set({ frameloop: mode }),
-
+  isLoading: true,
   setLoading: (loading) => set({ isLoading: loading }),
 
+  is3DMode: false,
   set3DMode: (is3D) => set({ is3DMode: is3D }),
 
-  // Invariant #1: atomic project select + modal open
-  selectProject: (slug) => set({ selectedProject: slug, isModalOpen: true }),
+  isMobileNavOpen: false,
+  setMobileNavOpen: (open) => set({ isMobileNavOpen: open }),
 
-  closeModal: () => set({ selectedProject: null, isModalOpen: false }),
-
-  toggleAudio: () => set((state) => ({ isAudioEnabled: !state.isAudioEnabled })),
+  scrollToSection: (section) => {
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById(section);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  },
 }));

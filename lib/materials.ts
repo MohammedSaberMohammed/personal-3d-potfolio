@@ -1,67 +1,61 @@
 /**
- * Shared Three.js ShaderMaterials for the 3D scene.
- * Loads GLSL shader files and exposes factory functions for each material.
- * Per plan.md and research.md R6.
- *
- * Note: GLSL files are imported as raw strings via raw-loader (configured in next.config.mjs).
+ * Simple Three.js material factories for the Active Theory wireframe aesthetic.
+ * No custom shaders — uses built-in Three.js materials only.
+ * Per plan.md Phase 1.
  */
 
 import * as THREE from 'three';
-import coreFrag from './shaders/core.frag.glsl';
-import planetVert from './shaders/planet.vert.glsl';
-import planetFrag from './shaders/planet.frag.glsl';
-import { THREE_COLORS } from '@/lib/constants';
 
-// ─── Sun Core Material ───────────────────────────────────────────────────────
+// ─── Wireframe Material ──────────────────────────────────────────────────────
 
 /**
- * Creates the animated plasma ShaderMaterial for the sun core.
- * Uniforms are updated each frame via useFrame in SunCore.tsx.
+ * Wireframe mesh material (renders triangles as lines).
+ * Use for solid geometry rendered in wireframe mode.
  */
-export function createCoreMaterial(): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    vertexShader: `
-      varying vec2 vUv;
-      varying vec3 vNormal;
-      varying vec3 vPosition;
-      void main() {
-        vUv = uv;
-        vNormal = normalize(normalMatrix * normal);
-        vPosition = (modelViewMatrix * vec4(position, 1.0)).xyz;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: coreFrag,
-    uniforms: {
-      uTime: { value: 0 },
-      uColor1: { value: new THREE.Color(THREE_COLORS.ACCENT_CYAN) },
-      uColor2: { value: new THREE.Color(THREE_COLORS.ACCENT_VIOLET) },
-      uIntensity: { value: 1.2 },
-    },
-    transparent: false,
-    side: THREE.FrontSide,
+export function createWireframeMaterial(
+  color: string | number = '#ffffff',
+  opacity = 1
+): THREE.MeshBasicMaterial {
+  return new THREE.MeshBasicMaterial({
+    color,
+    wireframe: true,
+    transparent: opacity < 1,
+    opacity,
   });
 }
 
-// ─── Planet Material ─────────────────────────────────────────────────────────
+// ─── Edge Material ───────────────────────────────────────────────────────────
 
 /**
- * Creates the rim-glow ShaderMaterial for a planet node.
- * uHovered is animated by GSAP on hover state changes.
- *
- * @param baseColor - Planet's unique base color (hex string)
+ * Line material for EdgesGeometry outlines.
+ * Use with <lineSegments> + EdgesGeometry for clean edge rendering.
  */
-export function createPlanetMaterial(baseColor: string): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    vertexShader: planetVert,
-    fragmentShader: planetFrag,
-    uniforms: {
-      uBaseColor: { value: new THREE.Color(baseColor) },
-      uRimColor: { value: new THREE.Color(THREE_COLORS.ACCENT_CYAN) },
-      uRimPower: { value: 2.5 },
-      uHovered: { value: 0 },
-    },
-    transparent: false,
+export function createEdgeMaterial(
+  color: string | number = '#ffffff',
+  opacity = 1
+): THREE.LineBasicMaterial {
+  return new THREE.LineBasicMaterial({
+    color,
+    transparent: opacity < 1,
+    opacity,
+  });
+}
+
+// ─── Glass (Dark Fill) Material ──────────────────────────────────────────────
+
+/**
+ * Semi-transparent dark fill material.
+ * Use as inner fill for wireframe geometry to add depth without occluding edges.
+ */
+export function createGlassMaterial(
+  color: string | number = '#000000',
+  opacity = 0.08
+): THREE.MeshBasicMaterial {
+  return new THREE.MeshBasicMaterial({
+    color,
+    transparent: true,
+    opacity,
     side: THREE.FrontSide,
+    depthWrite: false,
   });
 }
