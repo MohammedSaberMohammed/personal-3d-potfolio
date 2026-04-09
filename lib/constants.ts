@@ -21,10 +21,21 @@ export const THREE_COLORS = {
   SURFACE: 0x0a0a1a,
   NEON_CYAN: 0x00f0ff,
   NEON_MAGENTA: 0xff00e5,
+  NEON_PURPLE: 0x8b00ff,
   NEON_AMBER: 0xffb800,
+  NEON_GREEN: 0x00ff41,
   AMBIENT_DARK: 0x0a1628,
   WARM_KEY: 0xfff5e0,
 } as const;
+
+/** Per-section colors as Three.js hex (matches V6 Layer 2 hue map). */
+export const SECTION_COLORS_3D = [
+  THREE_COLORS.NEON_CYAN, // Plaza
+  THREE_COLORS.NEON_GREEN, // Forge
+  THREE_COLORS.NEON_PURPLE, // Archive
+  THREE_COLORS.NEON_AMBER, // Mainframe
+  THREE_COLORS.NEON_MAGENTA, // Signal Tower
+] as const;
 
 // ─── Isometric Camera ──────────────────────────────────────────────────────
 

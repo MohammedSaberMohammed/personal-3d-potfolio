@@ -24,7 +24,11 @@ export default function ScrollSections() {
 
       <ZoneDivider zoneName="THE FORGE" zoneIcon="\u{1F528}" color="#00FF41" />
 
-      <section id="section-projects" className="scroll-section" style={{ minHeight: '150vh' }}>
+      {/* Forge is a horizontal-scroll pinned section.
+       * The inner ProjectsSection sets its own height: 100vh, but pinning
+       * eats scroll distance equal to the panning track length, so the
+       * outer wrapper gets no extra min-height — pin handles it. */}
+      <section id="section-projects" className="scroll-section">
         <ProjectsSection />
       </section>
 

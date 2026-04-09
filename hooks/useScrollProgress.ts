@@ -3,10 +3,18 @@
 /**
  * Global scroll-progress tracker using GSAP ScrollTrigger.
  *
- * Monitors #scroll-container (≈650vh of content split into 5 sections)
- * and writes `scrollProgress` (0-1) and `activeSection` (0-4) to useUIStore.
- * Awards XP via useGameStore.visitDistrict when a section is entered for the
- * first time.
+ * Two responsibilities:
+ *   1. Drive `scrollProgress` (0-1) across the full document for the
+ *      progress bar and any 3D scroll-rigged components.
+ *   2. Detect the *active* section via per-section ScrollTriggers.
+ *      This is robust to dynamic document height (e.g. The Forge is now
+ *      a pinned horizontal-scroll section, so the document grows beyond
+ *      650vh and any hardcoded fraction would be wrong).
+ *
+ * On section change it also:
+ *   - Awards XP via useGameStore.visitDistrict (first visit only)
+ *   - Sets per-section CSS custom props on :root (--bg-hue, --section-color)
+ *     so the V6 Layer 2 hue-shift system can crossfade.
  */
 
 import { useEffect, useRef } from 'react';
@@ -15,7 +23,14 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useUIStore } from '@/store/useUIStore';
 import { useGameStore } from '@/store/useGameStore';
 
-/** Map section indices → district IDs for XP rewards. */
+const SECTION_IDS: readonly string[] = [
+  'section-hero',
+  'section-projects',
+  'section-experience',
+  'section-skills',
+  'section-contact',
+] as const;
+
 const SECTION_DISTRICT_MAP: readonly string[] = [
   'neon-plaza',
   'the-forge',
@@ -24,66 +39,71 @@ const SECTION_DISTRICT_MAP: readonly string[] = [
   'the-signal-tower',
 ] as const;
 
-/**
- * Section boundaries expressed as fractions of total scroll height (≈650vh).
- * Each entry marks the *start* of the section in normalized [0, 1] space.
- *
- *   Section 0  Hero        0vh – 100vh   →  0.000 – 0.154
- *   Section 1  Projects  100vh – 250vh   →  0.154 – 0.385
- *   Section 2  Experience 250vh – 400vh  →  0.385 – 0.615
- *   Section 3  Skills    400vh – 550vh   →  0.615 – 0.846
- *   Section 4  Contact   550vh – 650vh   →  0.846 – 1.000
- */
-const SECTION_STARTS = [0, 100 / 650, 250 / 650, 400 / 650, 550 / 650];
+/** Per-section CSS custom property values for the V6 hue-shift system. */
+const SECTION_HUES: readonly number[] = [180, 120, 270, 40, 310];
+const SECTION_COLORS: readonly string[] = [
+  '#00F0FF', // Plaza — cyan
+  '#00FF41', // Forge — green
+  '#8B00FF', // Archive — purple
+  '#FFB800', // Mainframe — amber
+  '#FF00E5', // Signal Tower — magenta
+];
 
-function sectionFromProgress(progress: number): number {
-  for (let i = SECTION_STARTS.length - 1; i >= 0; i--) {
-    if (progress >= SECTION_STARTS[i]) return i;
-  }
-  return 0;
+function applySectionTokens(section: number): void {
+  const root = document.documentElement;
+  root.style.setProperty('--bg-hue', String(SECTION_HUES[section] ?? 200));
+  root.style.setProperty('--section-color', SECTION_COLORS[section] ?? '#00F0FF');
 }
 
 export function useScrollProgress(): void {
-  /** Track which sections have already awarded XP in this session. */
   const visitedRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
-    // Register the plugin once — idempotent in GSAP 3.
     gsap.registerPlugin(ScrollTrigger);
 
-    const trigger = ScrollTrigger.create({
+    // (1) Global document-wide scroll progress for the progress bar
+    const globalTrigger = ScrollTrigger.create({
       trigger: '#scroll-container',
       start: 'top top',
       end: 'bottom bottom',
       scrub: true,
       onUpdate: (self) => {
-        const progress = self.progress; // 0 → 1
-
-        // Write to Zustand (non-reactive set — avoids unnecessary re-renders).
-        useUIStore.getState().setScrollProgress(progress);
-
-        const section = sectionFromProgress(progress);
-        const currentSection = useUIStore.getState().activeSection;
-
-        if (section !== currentSection) {
-          useUIStore.getState().setActiveSection(section);
-        }
-
-        // Award XP for first visit to each section.
-        if (!visitedRef.current.has(section)) {
-          visitedRef.current.add(section);
-          const districtId = SECTION_DISTRICT_MAP[section];
-          if (districtId) {
-            useGameStore.getState().visitDistrict(districtId);
-          }
-        }
+        useUIStore.getState().setScrollProgress(self.progress);
       },
     });
 
+    // (2) Per-section active-section detection
+    const setActive = (section: number) => {
+      const current = useUIStore.getState().activeSection;
+      if (section === current) return;
+      useUIStore.getState().setActiveSection(section);
+      applySectionTokens(section);
+
+      if (!visitedRef.current.has(section)) {
+        visitedRef.current.add(section);
+        const districtId = SECTION_DISTRICT_MAP[section];
+        if (districtId) {
+          useGameStore.getState().visitDistrict(districtId);
+        }
+      }
+    };
+
+    const sectionTriggers: ScrollTrigger[] = SECTION_IDS.map((id, index) =>
+      ScrollTrigger.create({
+        trigger: `#${id}`,
+        start: 'top 50%',
+        end: 'bottom 50%',
+        onEnter: () => setActive(index),
+        onEnterBack: () => setActive(index),
+      })
+    );
+
+    // Initial section apply
+    applySectionTokens(useUIStore.getState().activeSection);
+
     return () => {
-      trigger.kill();
-      // Clean up any other ScrollTrigger instances created in this scope.
-      ScrollTrigger.getAll().forEach((st) => st.kill());
+      globalTrigger.kill();
+      sectionTriggers.forEach((t) => t.kill());
     };
   }, []);
 }

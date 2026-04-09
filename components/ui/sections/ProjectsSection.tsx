@@ -1,133 +1,133 @@
 'use client';
 
-import { useRef, useLayoutEffect } from 'react';
+/**
+ * V5 — The Forge: pinned horizontal-scroll case study experience.
+ *
+ * The viewport pins for the section's scroll length and the .projects-track
+ * pans horizontally as the user scrolls. Each panel is one full-viewport
+ * project case study (see ProjectCaseStudy.tsx).
+ *
+ * Per Saad/V5 spec: vertical scrolling becomes horizontal movement
+ * through The Forge — the visitor physically feels they've entered a
+ * different zone.
+ */
+
+import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { projects } from '@/data/projects';
-import GlassCard from '@/components/ui/GlassCard';
-import RippleEffect from '@/components/ui/RippleEffect';
+import ProjectCaseStudy from '@/components/ui/ProjectCaseStudy';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * Per-project metric counters extracted from project context.
+ * Kept here as presentation-layer data so the data model isn't disturbed.
+ */
+const PROJECT_METRICS: Record<string, { value: number; suffix?: string; label: string }[]> = {
+  najiz: [
+    { value: 140, suffix: '+', label: 'E-Services' },
+    { value: 177, label: 'Courts' },
+    { value: 40, suffix: '%', label: 'Ticket Drop' },
+  ],
+  saip: [
+    { value: 2, label: 'Languages' },
+    { value: 100, suffix: '%', label: 'WIPO Compliant' },
+  ],
+  mnar: [
+    { value: 100, suffix: '+', label: 'Providers' },
+    { value: 2, label: 'Platforms' },
+  ],
+  tanafos: [{ value: 5, suffix: '+', label: 'Modules' }],
+  'gdpt-licenses': [{ value: 3, label: 'TVTC Apps' }],
+  'npm-packages': [{ value: 2, label: 'Packages' }],
+};
+
 export default function ProjectsSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      // Heading parallax entrance
+      const track = trackRef.current;
+      const section = sectionRef.current;
+      if (!track || !section) return;
+
+      // V5 horizontal scroll: pin section, translate track by overflow width.
+      const horizontalTween = gsap.to(track, {
+        x: () => -(track.scrollWidth - window.innerWidth),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: () => `+=${track.scrollWidth - window.innerWidth}`,
+          pin: true,
+          scrub: 1,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      // Heading entrance (overlay above the pinned track)
       gsap.from(headingRef.current, {
-        y: 60,
+        y: 40,
         opacity: 0,
         duration: 0.8,
         ease: 'power3.out',
         scrollTrigger: {
-          trigger: headingRef.current,
-          start: 'top 85%',
+          trigger: section,
+          start: 'top 70%',
           toggleActions: 'play none none reverse',
         },
       });
 
-      // Cards stagger in from alternating sides with parallax
-      cardsRef.current.forEach((card, i) => {
-        if (!card) return;
-        const fromX = i % 2 === 0 ? -60 : 60;
-        gsap.from(card, {
-          x: fromX,
-          y: 30,
-          opacity: 0,
-          rotateY: i % 2 === 0 ? 8 : -8,
-          duration: 0.8,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 88%',
-            toggleActions: 'play none none reverse',
-          },
-        });
-      });
-
-      // Parallax — whole section moves up slightly as you scroll past
-      gsap.to(sectionRef.current, {
-        y: -40,
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      });
+      // Refresh once on layout settle to recompute scroll distance
+      const refresh = () => ScrollTrigger.refresh();
+      window.addEventListener('load', refresh);
+      return () => {
+        window.removeEventListener('load', refresh);
+        horizontalTween.kill();
+      };
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section ref={sectionRef} className="min-h-screen px-6 py-24 max-w-6xl mx-auto">
+    <section
+      ref={sectionRef}
+      className="forge-section relative w-screen overflow-hidden"
+      style={{ height: '100vh' }}
+    >
+      {/* Sticky section heading — sits above the panning track */}
       <h2
         ref={headingRef}
-        className="font-orbitron text-3xl md:text-5xl text-neon-cyan neon-text-cyan text-center mb-16 glitch-text"
+        className="absolute top-12 left-1/2 -translate-x-1/2 z-10 font-orbitron text-2xl md:text-4xl text-neon-green neon-text-green tracking-[6px] glitch-text pointer-events-none"
         data-text="THE FORGE"
       >
         THE FORGE
       </h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Scroll hint */}
+      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 font-mono text-[10px] tracking-[3px] text-neon-green/60 pointer-events-none">
+        SCROLL → HORIZONTAL
+      </div>
+
+      {/* Horizontal track containing one panel per project */}
+      <div
+        ref={trackRef}
+        className="projects-track flex h-full"
+        style={{ width: `${projects.length * 100}vw`, willChange: 'transform' }}
+      >
         {projects.map((project, i) => (
-          <div
+          <ProjectCaseStudy
             key={project.id}
-            ref={(el) => {
-              cardsRef.current[i] = el;
-            }}
-          >
-            <RippleEffect color="rgba(0, 240, 255, 0.25)">
-              <GlassCard
-                tiltMax={12}
-                borderColor={`${project.color}20`}
-                glowColor={`${project.color}12`}
-                className="p-5"
-              >
-                <div className="border-l-2 pl-4" style={{ borderLeftColor: project.color }}>
-                  <h3 className="font-orbitron text-lg text-text-primary mb-1">
-                    <span className="mr-2">{project.icon}</span>
-                    {project.name}
-                  </h3>
-                  <p className="font-exo text-sm text-text-muted mb-2">{project.tagline}</p>
-                  <p
-                    className="font-mono text-[10px] tracking-wider mb-3"
-                    style={{ color: project.color }}
-                  >
-                    {project.role}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 mb-3">
-                    {project.technologies.map((tech) => (
-                      <span
-                        key={tech}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded-sm border text-text-muted"
-                        style={{ borderColor: `${project.color}30` }}
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                  <ul className="space-y-1">
-                    {project.achievements.map((a) => (
-                      <li
-                        key={a}
-                        className="font-exo text-xs text-text-muted flex items-start gap-2"
-                      >
-                        <span style={{ color: project.color }} className="mt-0.5 shrink-0">
-                          &#9656;
-                        </span>
-                        {a}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </GlassCard>
-            </RippleEffect>
-          </div>
+            project={project}
+            index={i}
+            total={projects.length}
+            metrics={PROJECT_METRICS[project.id] ?? []}
+          />
         ))}
       </div>
     </section>

@@ -43,7 +43,7 @@ export default function ContactSection() {
     <section ref={sectionRef} className="min-h-screen px-6 py-24 max-w-2xl mx-auto text-center">
       <h2
         ref={setRef(0)}
-        className="font-orbitron text-3xl md:text-5xl text-neon-amber neon-text-amber mb-12"
+        className="font-orbitron text-3xl md:text-5xl text-neon-magenta neon-text-amber mb-12"
       >
         THE SIGNAL TOWER
       </h2>
@@ -66,7 +66,7 @@ export default function ContactSection() {
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="glass-panel px-4 py-2 font-mono text-xs text-text-primary border border-neon-amber/20 hover:border-neon-amber/50 hover:bg-neon-amber/10 transition-all"
+            className="glass-panel px-4 py-2 font-mono text-xs text-text-primary border border-neon-magenta/20 hover:border-neon-magenta/50 hover:bg-neon-magenta/10 transition-all"
           >
             {link.label}
           </a>
@@ -78,7 +78,7 @@ export default function ContactSection() {
           ref={setRef(3)}
           href={personal.cvUrl}
           download
-          className="inline-block font-orbitron text-xs tracking-wider text-neon-amber border border-neon-amber/30 px-5 py-2 mb-10 hover:bg-neon-amber/10 transition-all"
+          className="inline-block font-orbitron text-xs tracking-wider text-neon-magenta border border-neon-magenta/30 px-5 py-2 mb-10 hover:bg-neon-magenta/10 transition-all"
         >
           DOWNLOAD CV
         </a>

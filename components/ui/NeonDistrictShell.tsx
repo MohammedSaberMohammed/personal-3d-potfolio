@@ -19,6 +19,9 @@ import { useTimeOfDay } from '@/hooks/useTimeOfDay';
 // Lazy import scroll sections to keep initial bundle small
 import dynamic from 'next/dynamic';
 const ScrollSections = dynamic(() => import('./ScrollSections'), { ssr: false });
+const MeshBlobs = dynamic(() => import('./MeshBlobs'), { ssr: false });
+const CursorParticles = dynamic(() => import('./CursorParticles'), { ssr: false });
+const ZoneFlash = dynamic(() => import('./ZoneFlash'), { ssr: false });
 
 function GameHooks() {
   usePerformanceTier();
@@ -65,6 +68,12 @@ export default function NeonDistrictShell() {
       {isReady && (
         <>
           <GameHooks />
+          {/* Layer 1 ambient — never stops (V6 rule) */}
+          <div className="ambient-breathing" aria-hidden="true" />
+          <MeshBlobs />
+          <CursorParticles />
+          {/* V4 zone transition flash overlay */}
+          <ZoneFlash />
           {/* Fixed 3D canvas background */}
           <NeonDistrictScene />
           {/* Scrollable HTML content on top */}

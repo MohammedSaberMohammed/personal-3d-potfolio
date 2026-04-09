@@ -8,9 +8,12 @@
   --surface: #0a0a1a;
   --neon-cyan: #00f0ff;
   --neon-magenta: #ff00e5;
+  --neon-purple: #8b00ff;
   --neon-amber: #ffb800;
+  --neon-green: #00ff41;
   --text-primary: #e0e0ff;
   --text-muted: #6b7194;
+  --bg-hue: 200;
 }
 
 /* Base reset */
@@ -104,6 +107,13 @@ body {
     0 0 40px rgba(0, 255, 65, 0.2);
 }
 
+.neon-text-purple {
+  text-shadow:
+    0 0 7px rgba(139, 0, 255, 0.7),
+    0 0 20px rgba(139, 0, 255, 0.4),
+    0 0 40px rgba(139, 0, 255, 0.2);
+}
+
 /* Zone transition flash overlay */
 .zone-flash {
   position: fixed;
@@ -167,4 +177,81 @@ body {
     transform: scale(4);
     opacity: 0;
   }
+}
+
+/* Typewriter cursor blink (V6) */
+@keyframes blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* HUD frame rotation (V6 — used by HudFrame layer groups) */
+@keyframes hudRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================================
+ * Layer 1 — Ambient breathing background
+ * Slowly pulsing radial gradient that lives behind everything.
+ * Per V6 rule: Layer 1 must never stop or the page feels dead.
+ * ============================================================ */
+.ambient-breathing {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 60% at 25% 30%, rgba(0, 240, 255, 0.07), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 75% 70%, rgba(139, 0, 255, 0.06), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(255, 0, 229, 0.04), transparent 70%);
+  animation: ambientBreathe 14s ease-in-out infinite alternate;
+  will-change: opacity, transform, filter;
+  /* Layer 2 — per-section hue shift driven from useScrollProgress.
+   * Subtracting the base hue (200) keeps Plaza's natural cyan tint at 0deg. */
+  filter: hue-rotate(calc((var(--bg-hue, 200) - 200) * 1deg));
+  transition: filter 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ambientBreathe {
+  0% {
+    opacity: 0.7;
+    transform: scale(1) translate(0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06) translate(-1%, 1%);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scale(1.02) translate(1%, -1%);
+  }
+}
+
+/* ============================================================
+ * Layer 1 — Gradient mesh blobs (zone atmosphere)
+ * 600px circles, blur(120px), softly colored, drifting via GSAP.
+ * One per zone. Crossfade opacity follows active section.
+ * ============================================================ */
+.zone-blob {
+  position: fixed;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
 }

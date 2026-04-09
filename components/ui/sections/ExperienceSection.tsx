@@ -79,14 +79,14 @@ export default function ExperienceSection() {
     <section ref={sectionRef} className="min-h-screen px-6 py-24 max-w-4xl mx-auto">
       <h2
         ref={headingRef}
-        className="font-orbitron text-3xl md:text-5xl text-neon-cyan neon-text-cyan text-center mb-16 glitch-text"
+        className="font-orbitron text-3xl md:text-5xl text-neon-purple neon-text-purple text-center mb-16 glitch-text"
         data-text="THE ARCHIVE"
       >
         THE ARCHIVE
       </h2>
 
       <div className="relative pl-8">
-        <div ref={lineRef} className="absolute left-3 top-0 bottom-0 w-0.5 bg-neon-cyan/20" />
+        <div ref={lineRef} className="absolute left-3 top-0 bottom-0 w-0.5 bg-neon-purple/20" />
 
         {experience.map((exp, i) => (
           <div
@@ -104,8 +104,13 @@ export default function ExperienceSection() {
               }`}
             />
 
-            <RippleEffect color="rgba(0, 240, 255, 0.2)">
-              <GlassCard tiltMax={8} className="p-5">
+            <RippleEffect color="rgba(139, 0, 255, 0.3)">
+              <GlassCard
+                tiltMax={8}
+                borderColor="rgba(139, 0, 255, 0.18)"
+                glowColor="rgba(139, 0, 255, 0.08)"
+                className="p-5"
+              >
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
                   <h3 className="font-orbitron text-base" style={{ color: exp.color }}>
                     {exp.company}
