@@ -1,76 +1,110 @@
+import type { AchievementDef, GameState } from './types';
+
 /**
- * Quantified achievement data for Mohammed Saber Mohammed.
- * Per constitution Art V §5.4 and §5.5 — all claims must be evidence-driven with metrics.
- * Used by AchievementBadge components and the hero overlay section.
+ * 8 achievement definitions for the Neon District gamification system.
+ * Each condition is a pure function evaluating unlock status.
  */
-
-import type { Achievement } from './types';
-
-export const achievements: Achievement[] = [
+export const achievements: AchievementDef[] = [
   {
-    id: 'ticket-reduction',
-    metric: '40%',
-    label: 'Reduction in production support tickets',
-    context:
-      'Achieved at MoJ by shipping the Najiz core-ui shared component library — ' +
-      'consolidating 40+ reusable components and removing inconsistent UI implementations ' +
-      'across the 20+ microfrontend apps under the Najiz platform.',
-    eraId: 'moj',
+    id: 'first-steps',
+    name: 'First Steps',
+    icon: '\u{1F3D9}',
+    description: 'Leave Neon Plaza for the first time',
+    condition: (state: GameState) => state.visitedDistricts.some((d) => d !== 'neon-plaza'),
   },
-
   {
-    id: 'squads-led',
-    metric: '3',
-    label: 'Cross-functional squads led simultaneously',
-    context:
-      'Currently leading 3 cross-functional squads at the Ministry of Justice KSA as Frontend Lead, ' +
-      'spanning product engineering, design system, and platform infrastructure tracks.',
-    eraId: 'moj',
+    id: 'the-builder',
+    name: 'The Builder',
+    icon: '\u{1F528}',
+    description: 'View all projects in The Forge',
+    condition: (state: GameState) => {
+      const forgeTerminals = [
+        'forge-terminal-najiz',
+        'forge-terminal-saip',
+        'forge-terminal-mnar',
+        'forge-terminal-tanafos',
+        'forge-terminal-gdpt',
+        'forge-terminal-npm',
+      ];
+      return forgeTerminals.every((t) => state.interactedElements.includes(t));
+    },
   },
-
   {
-    id: 'microfrontend-apps',
-    metric: '20+',
-    label: 'Microfrontend apps under Najiz platform',
-    context:
-      'The Najiz judicial platform serves 140 e-services across 177 courts nationwide. ' +
-      'Each microfrontend is independently deployable via Webpack Module Federation, ' +
-      'enabling team autonomy and faster release cycles.',
-    projectId: 'najiz',
-    eraId: 'moj',
+    id: 'historian',
+    name: 'Historian',
+    icon: '\u{1F4DA}',
+    description: 'Walk through the entire Archive timeline',
+    condition: (state: GameState) => {
+      const archivePillars = [
+        'archive-pillar-sheenvalue',
+        'archive-pillar-tvtc',
+        'archive-pillar-tamkeen',
+        'archive-pillar-moj',
+      ];
+      return archivePillars.every((p) => state.interactedElements.includes(p));
+    },
   },
-
   {
-    id: 'shared-components',
-    metric: '40+',
-    label: 'Shared components in Najiz core-ui',
-    context:
-      'Designed and shipped the Najiz core-ui design-system package — a library of 40+ ' +
-      'fully accessible, TypeScript-typed React components consumed by all MoJ frontend teams. ' +
-      'Includes form primitives, data tables, navigation, and feedback components.',
-    projectId: 'najiz',
-    eraId: 'moj',
+    id: 'full-stack',
+    name: 'Full Stack',
+    icon: '\u{26A1}',
+    description: 'Interact with all skill nodes in The Mainframe',
+    condition: (state: GameState) => {
+      const skillNodes = [
+        'mainframe-node-frontend',
+        'mainframe-node-state',
+        'mainframe-node-arch',
+        'mainframe-node-styling',
+        'mainframe-node-backend',
+        'mainframe-node-perf',
+        'mainframe-node-leadership',
+      ];
+      return skillNodes.every((n) => state.interactedElements.includes(n));
+    },
   },
-
   {
-    id: 'cicd-reliability',
-    metric: '↑',
-    label: 'Enhanced CI/CD pipeline reliability',
-    context:
-      'Established pre-merge test enforcement gates in Azure DevOps pipelines at MoJ, ' +
-      'ensuring all feature branches pass unit and integration tests before merging. ' +
-      'Eliminated a class of regressions that previously reached production.',
-    eraId: 'moj',
+    id: 'connected',
+    name: 'Connected',
+    icon: '\u{1F4E1}',
+    description: 'Submit the contact form',
+    condition: (state: GameState) => state.interactedElements.includes('signal-contact'),
   },
-
   {
-    id: 'mfe-architecture',
-    metric: '✓',
-    label: 'Standardized MFE architecture adopted',
-    context:
-      'Authored and evangelised the MoJ Micro-Frontend Architecture Standard — ' +
-      'a shared playbook for module boundaries, host/remote contracts, shared dependency management, ' +
-      'and inter-app communication. Adopted by all frontend teams across the ministry.',
-    eraId: 'moj',
+    id: 'egg-hunter',
+    name: 'Egg Hunter',
+    icon: '\u{1F95A}',
+    description: 'Find 3 hidden easter eggs',
+    condition: (state: GameState) => state.easterEggs.length >= 3,
+  },
+  {
+    id: '100-complete',
+    name: '100% Complete',
+    icon: '\u{1F3C6}',
+    description: 'Unlock all other achievements',
+    condition: (state: GameState) => {
+      const otherAchievements = [
+        'first-steps',
+        'the-builder',
+        'historian',
+        'full-stack',
+        'connected',
+        'egg-hunter',
+        'rain-walker',
+      ];
+      return otherAchievements.every((a) => state.achievements.includes(a));
+    },
+  },
+  {
+    id: 'rain-walker',
+    name: 'Rain Walker',
+    icon: '\u{1F327}',
+    description: 'Spend 3+ minutes exploring the city',
+    condition: (state: GameState) => {
+      const elapsed = Date.now() - state.sessionStartTime;
+      return elapsed >= 3 * 60 * 1000;
+    },
   },
 ];
+
+/** Quick lookup map by achievement ID */
+export const achievementMap = new Map(achievements.map((a) => [a.id, a]));

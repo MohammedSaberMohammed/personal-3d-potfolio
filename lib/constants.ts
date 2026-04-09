@@ -1,163 +1,194 @@
 /**
- * Named constants for colors, sizes, timings, and scene boundaries.
+ * Named constants for the Neon District cyberpunk portfolio.
  * All magic numbers live here — never hardcoded in components.
- * Per constitution Art VI §6.4 and Art IV §4.2.
  */
 
 // ─── Color Palette ─────────────────────────────────────────────────────────
 
 export const COLORS = {
-  BG_DEEP: '#050505',
-  BG_SURFACE: '#0a0a0a',
-  ACCENT_CYAN: '#ffffff', // monochrome white accent — Active Theory aesthetic
-  ACCENT_WARM: '#f4a261', // warm amber — highlights and CTA
-  ACCENT_VIOLET: '#7c3aed',
-  ACCENT_GREEN: '#10b981',
-  TEXT_PRIMARY: '#e2e8f0',
-  TEXT_MUTED: '#555555',
-  /** Wireframe Gallery — neon cyan primary stroke */
-  WIREFRAME_PRIMARY: '#00F0FF',
-  /** Wireframe Gallery — ghost white active/hover stroke */
-  WIREFRAME_ACTIVE: '#F0F0F0',
-  /** Wireframe Gallery — paper white text */
-  TEXT_PAPER: '#F5F5F5',
+  VOID: '#030308',
+  SURFACE: '#0A0A1A',
+  NEON_CYAN: '#00F0FF',
+  NEON_MAGENTA: '#FF00E5',
+  NEON_AMBER: '#FFB800',
+  TEXT_PRIMARY: '#E0E0FF',
+  TEXT_MUTED: '#6B7194',
 } as const;
 
 /** Three.js hex colors (0x prefix) */
 export const THREE_COLORS = {
-  BG_DEEP: 0x050505,
-  ACCENT_CYAN: 0xffffff,
-  ACCENT_WARM: 0xf4a261,
-  ACCENT_VIOLET: 0x7c3aed,
-  ACCENT_GREEN: 0x10b981,
-  AMBIENT_BLUE: 0x0a1628,
+  VOID: 0x030308,
+  SURFACE: 0x0a0a1a,
+  NEON_CYAN: 0x00f0ff,
+  NEON_MAGENTA: 0xff00e5,
+  NEON_AMBER: 0xffb800,
+  AMBIENT_DARK: 0x0a1628,
   WARM_KEY: 0xfff5e0,
-  WIREFRAME_PRIMARY: 0x00f0ff,
-  WIREFRAME_ACTIVE: 0xf0f0f0,
 } as const;
 
-// ─── Scene Geometry ─────────────────────────────────────────────────────────
+// ─── Isometric Camera ──────────────────────────────────────────────────────
 
-export const SCENE = {
-  /** Number of scene sections */
-  SECTION_COUNT: 5,
-  /** Camera near/far clip planes */
-  CAMERA_NEAR: 0.1,
-  CAMERA_FAR: 1000,
-  /** Default camera FOV in degrees */
-  CAMERA_FOV: 75,
+export const CAMERA = {
+  /** Camera offset from character [x, y, z] */
+  OFFSET_X: 10,
+  OFFSET_Y: 14,
+  OFFSET_Z: 10,
+  /** Orthographic zoom factor */
+  ZOOM: 18,
+  /** Follow damping factor (lower = smoother lag) */
+  FOLLOW_DAMPING: 0.08,
+  /** District transition duration (seconds) */
+  TRANSITION_DURATION: 0.8,
+  TRANSITION_EASE: 'power2.inOut',
+  NEAR: 0.1,
+  FAR: 500,
 } as const;
 
-export const SECTION_NAMES = ['hero', 'timeline', 'projects', 'skills', 'contact'] as const;
-export type SectionName = (typeof SECTION_NAMES)[number];
+// ─── Character Movement ─────────────────────────────────────────────────────
 
-export const SECTION_LABELS: Record<SectionName, string> = {
-  hero: 'Home',
-  timeline: 'Experience',
-  projects: 'Work',
-  skills: 'Expertise',
-  contact: 'Contact',
-};
+export const CHARACTER = {
+  /** Movement speed (units per second) */
+  SPEED: 5,
+  /** Collider half-extents [x, y, z] */
+  COLLIDER_HALF_X: 0.3,
+  COLLIDER_HALF_Y: 0.8,
+  COLLIDER_HALF_Z: 0.3,
+} as const;
 
-// ─── Post-Processing ─────────────────────────────────────────────────────────
+// ─── Interaction ────────────────────────────────────────────────────────────
+
+export const INTERACTION = {
+  /** Default proximity radius for interactables */
+  DEFAULT_RADIUS: 2.5,
+  /** Prompt float height above interactable */
+  PROMPT_HEIGHT: 2.0,
+} as const;
+
+// ─── XP & Gamification ──────────────────────────────────────────────────────
+
+export const XP = {
+  DISTRICT_ENTER: 100,
+  TERMINAL_INTERACT: 50,
+  EASTER_EGG: 150,
+  CONTACT_FORM: 200,
+  CV_VIEW: 75,
+} as const;
+
+export const LEVEL_THRESHOLDS = [0, 300, 700, 1200, 2000] as const;
+
+export const LEVEL_TITLES = ['Visitor', 'Explorer', 'Investigator', 'Agent', 'Architect'] as const;
+
+// ─── Post-Processing ────────────────────────────────────────────────────────
 
 export const POST_FX = {
-  BLOOM_INTENSITY: 0.4,
-  BLOOM_THRESHOLD: 0.9,
-  BLOOM_SMOOTHING: 0.1,
-  VIGNETTE_DARKNESS: 0.5,
-  VIGNETTE_OFFSET: 0.5,
-  CHROMATIC_OFFSET: 0.0008,
-  CHROMATIC_TRANSITION: 0.005,
+  BLOOM_INTENSITY: 1.2,
+  BLOOM_THRESHOLD: 0.6,
+  BLOOM_SMOOTHING: 0.4,
+  CHROMATIC_OFFSET: 0.003,
+  VIGNETTE_DARKNESS: 0.7,
+  VIGNETTE_OFFSET: 0.3,
+  NOISE_OPACITY: 0.06,
 } as const;
 
-// ─── Particles ───────────────────────────────────────────────────────────────
+// ─── Particles ──────────────────────────────────────────────────────────────
 
 export const PARTICLES = {
-  /** Ambient floating dust particles */
-  AMBIENT_COUNT: 200,
+  RAIN_TIER1: 1000,
+  RAIN_TIER2: 500,
+  RAIN_TIER3: 100,
+  RAIN_TIER4: 0,
+  DATA_DUST: 200,
 } as const;
 
-// ─── Timing (ms) ─────────────────────────────────────────────────────────────
+// ─── Timing ─────────────────────────────────────────────────────────────────
 
 export const TIMING = {
-  /** Loading screen minimum display time */
   LOADING_MIN_MS: 500,
-  /** Camera transition duration (1.2s fly-to) */
-  CAMERA_TRANSITION_MS: 1200,
-  /** Particle scale-in animation duration */
-  PARTICLE_SCALEIN_MS: 800,
+  PANEL_SLIDE_MS: 300,
+  ACHIEVEMENT_TOAST_MS: 3000,
+  LEVEL_UP_MS: 2500,
+  CAMERA_TRANSITION_MS: 800,
 } as const;
 
-// ─── Conveyor Gallery ─────────────────────────────────────────────────────────
+// ─── Performance Tiers ──────────────────────────────────────────────────────
 
-/** Infinite Conveyor layout and scroll constants */
-export const CONVEYOR = {
-  /** Z-axis distance between consecutive specimen boxes */
-  SPACING: 20,
-  /** ±X offset from the spine for each box */
-  SIDE_OFFSET: 4,
-  /** Default specimen box size multiplier */
-  BOX_SIZE: 3,
-  /** galleryProgress lerp factor per frame (0.06 ≈ heavy dolly feel) */
-  LERP_FACTOR: 0.06,
-  /** ms of scroll inactivity before GSAP snap fires */
-  SNAP_DEBOUNCE_MS: 300,
-  /** GSAP snap duration (seconds) */
-  SNAP_DURATION_S: 0.6,
-  /** GSAP snap ease */
-  SNAP_EASE: 'power3.out',
+export interface TierConfig {
+  label: string;
+  postProcessing: boolean;
+  bloomOnly: boolean;
+  rainParticles: number;
+  reflections: 'ssr' | 'cubemap' | 'none';
+  shadows: boolean;
+  textureQuality: 'high' | 'compressed' | 'low';
+  lodBias: number;
+  targetFps: number;
+}
+
+export const TIER_CONFIGS: Record<1 | 2 | 3 | 4, TierConfig> = {
+  1: {
+    label: 'High',
+    postProcessing: true,
+    bloomOnly: false,
+    rainParticles: PARTICLES.RAIN_TIER1,
+    reflections: 'ssr',
+    shadows: true,
+    textureQuality: 'high',
+    lodBias: 0,
+    targetFps: 60,
+  },
+  2: {
+    label: 'Mid',
+    postProcessing: true,
+    bloomOnly: true,
+    rainParticles: PARTICLES.RAIN_TIER2,
+    reflections: 'cubemap',
+    shadows: false,
+    textureQuality: 'compressed',
+    lodBias: 1,
+    targetFps: 45,
+  },
+  3: {
+    label: 'Mobile',
+    postProcessing: false,
+    bloomOnly: false,
+    rainParticles: PARTICLES.RAIN_TIER3,
+    reflections: 'none',
+    shadows: false,
+    textureQuality: 'low',
+    lodBias: 2,
+    targetFps: 30,
+  },
+  4: {
+    label: 'Fallback',
+    postProcessing: false,
+    bloomOnly: false,
+    rainParticles: PARTICLES.RAIN_TIER4,
+    reflections: 'none',
+    shadows: false,
+    textureQuality: 'low',
+    lodBias: 2,
+    targetFps: 0,
+  },
 } as const;
 
-/** Wireframe sculpture animation constants */
-export const WIREFRAME = {
-  /** Idle breathing jitter frequency (Hz) */
-  JITTER_IDLE_HZ: 0.5,
-  /** Hover jitter frequency (Hz) */
-  JITTER_HOVER_HZ: 5,
-  /** Jitter vertex displacement amplitude (world units) */
-  JITTER_AMP: 0.02,
-  /** Back-face edge opacity */
-  BACK_FACE_OPACITY: 0.2,
-  /** Draft shader quantization: re-draw at 24fps */
-  DRAFT_FPS: 24,
-  /** Gallery camera field-of-view (degrees) */
-  FOV_GALLERY: 75,
-  /** Dive camera field-of-view (degrees) */
-  FOV_DIVE: 30,
-  /** Exit fish-eye field-of-view (degrees) */
-  FOV_EXIT: 100,
-} as const;
-
-/** Dive / exit animation timing constants (seconds) */
-export const DIVE_TIMING = {
-  /** Phase 1: HUD + cards fade out */
-  FADE_OUT_S: 0.5,
-  /** Phase 2: Camera rocket-in duration */
-  FLY_IN_S: 1.2,
-  /** Phase 3: Orbital settle duration */
-  SETTLE_S: 0.6,
-  /** Maximum total dive duration */
-  MAX_DIVE_S: 3,
-  /** Exit anticipation lean */
-  EXIT_LEAN_S: 0.15,
-  /** Exit slingshot duration */
-  EXIT_SLINGSHOT_S: 0.6,
-  /** Exit elastic spring landing */
-  EXIT_SPRING_S: 0.4,
-  /** Maximum total exit duration */
-  MAX_EXIT_S: 2,
-} as const;
-
-// ─── GPU Tier Thresholds ─────────────────────────────────────────────────────
+// ─── GPU Detection ──────────────────────────────────────────────────────────
 
 export const GPU = {
-  /** Minimum GPU tier for 3D mode (detect-gpu) */
   MIN_TIER_3D: 2,
-  /** Minimum FPS for 3D mode */
   MIN_FPS_3D: 24,
-  /** LocalStorage key for cached detection result */
-  CACHE_KEY: 'portfolio_gpu_tier',
-  /** Cache expiry in days */
+  CACHE_KEY: 'neon_district_gpu_tier',
   CACHE_DAYS: 7,
+  DOWNGRADE_THRESHOLD_FRAMES: 180,
 } as const;
+
+// ─── District IDs ───────────────────────────────────────────────────────────
+
+export const DISTRICT_IDS = {
+  NEON_PLAZA: 'neon-plaza',
+  THE_FORGE: 'the-forge',
+  THE_ARCHIVE: 'the-archive',
+  THE_MAINFRAME: 'the-mainframe',
+  THE_SIGNAL_TOWER: 'the-signal-tower',
+} as const;
+
+export type DistrictId = (typeof DISTRICT_IDS)[keyof typeof DISTRICT_IDS];

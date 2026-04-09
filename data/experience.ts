@@ -1,7 +1,6 @@
 /**
- * Work experience data for Mohammed Saber Mohammed.
- * Maps to orbital rings per constitution Art V §5.1.
- * Each entry represents a career era and corresponds to a Three.js orbit ring in the scene.
+ * Work experience — 4 career entries displayed as data pillars in The Archive.
+ * Per constitution Art V §5.1. Past in cool blue, current pulses magenta.
  */
 
 import type { WorkExperience } from './types';
@@ -9,129 +8,86 @@ import type { WorkExperience } from './types';
 export const experience: WorkExperience[] = [
   {
     id: 'sheenvalue-freelance',
+    company: 'SheenValue / Independent',
     role: 'Frontend Developer Trainee & Freelancer',
-    organization: 'SheenValue / Independent',
-    period: { start: '2016-01', end: '2019-12' },
+    period: { start: '2016', end: '2019' },
+    location: 'Saudi Arabia',
     description:
-      'Started as a frontend trainee at SheenValue, learning foundational web development skills, ' +
-      'then transitioned to freelance work delivering client projects spanning landing pages, ' +
-      'small web applications, and open-source npm utilities.',
+      'Started as a frontend trainee at SheenValue, then transitioned to freelance work ' +
+      'delivering client projects and open-source npm utilities.',
     achievements: [
-      'Published two open-source npm packages (react-infinite-scroll, protected-react-routes-generator) adopted by external developers',
-      'Delivered 10+ client projects as a freelancer with full ownership of architecture, development, and deployment',
-      'Built a strong foundation in React component patterns, REST API integration, and responsive CSS',
-      'Gained practical experience with Git workflows, semantic versioning, and package publishing',
+      'Published 2 open-source npm packages adopted by external developers',
+      'Delivered 10+ client projects with full architecture ownership',
+      'Built foundation in React patterns, REST API integration, responsive CSS',
     ],
-    technologies: [
-      'JavaScript (ES6+)',
-      'React',
-      'HTML5',
-      'CSS3',
-      'SCSS',
-      'npm',
-      'Webpack',
-      'REST APIs',
-      'Git',
-    ],
-    orbitIndex: 0,
-    prominence: 'low',
+    technologies: ['JavaScript', 'React', 'HTML5', 'CSS3', 'SCSS', 'npm', 'Webpack'],
+    isCurrent: false,
+    color: '#4488CC',
   },
-
   {
     id: 'tvtc',
+    company: 'Technical and Vocational Training Corporation (TVTC)',
     role: 'Frontend Developer',
-    organization: 'Technical and Vocational Training Corporation (TVTC)',
-    period: { start: '2019-01', end: '2020-12' },
+    period: { start: '2019', end: '2020' },
+    location: 'Saudi Arabia',
     description:
-      'Joined TVTC to develop government e-service portals, focusing on the GDPT licensing ' +
-      'system and internal tooling. Worked within agile squads and contributed to the gradual ' +
-      'adoption of component-driven development practices across the frontend team.',
+      'Developed government e-service portals, focusing on the GDPT licensing system. ' +
+      'Contributed to component-driven development practices across the frontend team.',
     achievements: [
-      'Led frontend development of the GDPT government licensing e-services portal, enabling digital issuance and tracking of vocational licenses',
-      'Introduced reusable component patterns that reduced duplicated UI code across three separate internal applications',
-      'Collaborated closely with backend teams on REST API contracts, improving data-fetching reliability',
-      'Mentored two junior developers on Vue.js best practices and state management with Vuex',
+      'Led frontend of GDPT government licensing e-services portal',
+      'Introduced reusable components reducing duplicate UI across 3 apps',
+      'Mentored 2 junior developers on Vue.js best practices',
     ],
-    technologies: [
-      'Vue.js',
-      'Vuex',
-      'JavaScript (ES6+)',
-      'TypeScript',
-      'SCSS',
-      'REST APIs',
-      'Git',
-      'Jira',
-    ],
-    orbitIndex: 1,
-    prominence: 'medium',
+    technologies: ['Vue.js', 'Vuex', 'TypeScript', 'SCSS', 'REST APIs'],
+    isCurrent: false,
+    color: '#5599DD',
   },
-
   {
     id: 'tamkeen',
+    company: 'Tamkeen Technologies',
     role: 'Senior Frontend Engineer',
-    organization: 'Tamkeen Technologies',
-    period: { start: '2020-01', end: '2022-12' },
+    period: { start: '2020', end: '2022' },
+    location: 'Saudi Arabia',
     description:
-      'Elevated to senior engineer at Tamkeen, working across multiple high-profile Saudi government ' +
-      'digital transformation products. Drove architectural decisions, established frontend standards, ' +
-      'and contributed to three major platforms — SAIP (intellectual property), Mnar (training marketplace), ' +
-      'and Tanafos (electronic procurement).',
+      'Drove architectural decisions across 3 major government platforms — SAIP, Mnar, and Tanafos. ' +
+      'Established frontend standards and shared component libraries.',
     achievements: [
-      'Architected the frontend of SAIP, the Saudi Arabian IP hub supporting MENA-wide intellectual property registration with international compliance requirements',
-      'Designed and built Mnar, a KSA-wide training marketplace integrating React Native for mobile parity',
-      'Delivered Tanafos, a B2B electronic procurement platform serving government and non-profit entities',
-      'Established team-wide coding standards, ESLint/Prettier configurations, and CI linting gates adopted across 3 product squads',
-      'Reduced time-to-feature by 30% through reusable shared component libraries and standardised API integration patterns',
+      'Architected SAIP — the Saudi IP hub with MENA-wide compliance',
+      'Built Mnar training marketplace with React Native mobile parity',
+      'Delivered Tanafos electronic procurement platform',
+      'Reduced time-to-feature by 30% via shared libraries',
+    ],
+    technologies: ['React', 'TypeScript', 'Vue.js', 'Redux', 'MUI', 'React Native'],
+    isCurrent: false,
+    color: '#66AAEE',
+  },
+  {
+    id: 'moj-ksa',
+    company: 'Ministry of Justice, Kingdom of Saudi Arabia',
+    role: 'Senior Frontend Engineer \u2192 Frontend Lead',
+    period: { start: '2022', end: 'Present' },
+    location: 'Riyadh, Saudi Arabia',
+    description:
+      'Frontend Lead for Najiz — a large-scale micro-frontend ecosystem serving 140 e-services ' +
+      'across 177 courts. Leading 3 cross-functional squads, owning shared frontend infrastructure.',
+    achievements: [
+      'Led architecture of Najiz: 140+ e-services, 177 courts, 20+ MFE apps',
+      'Delivered core-ui library: 40+ components, 40% ticket reduction',
+      'Promoted to Frontend Lead — leading 3 squads simultaneously',
+      'Established CI/CD standards and MFE architecture documentation',
     ],
     technologies: [
       'React',
-      'TypeScript',
-      'Vue.js',
-      'Redux',
-      'Pinia',
-      'MUI',
-      'Vuetify',
-      'React Native',
-      'SCSS',
-      'REST APIs',
-      'Jest',
-      'Webpack',
-      'Azure DevOps',
-    ],
-    orbitIndex: 2,
-    prominence: 'high',
-  },
-
-  {
-    id: 'moj',
-    role: 'Senior Frontend Engineer → Frontend Lead',
-    organization: 'Ministry of Justice, Kingdom of Saudi Arabia',
-    period: { start: '2022-01', end: 'present' },
-    description:
-      'Joined MoJ as a Senior Frontend Engineer and was promoted to Frontend Lead, taking responsibility ' +
-      'for the technical direction of the Najiz judicial platform — a large-scale micro-frontend ecosystem ' +
-      'serving 140 e-services across 177 courts nationwide. Leads 3 cross-functional squads, owns the ' +
-      'shared frontend infrastructure, and drives the engineering culture around quality and performance.',
-    achievements: [
-      'Led frontend architecture of Najiz, the national judicial platform powering 140+ e-services for 177 courts across Saudi Arabia',
-      'Introduced Module Federation-based micro-frontend architecture, enabling independent team deployments across 20+ MFE apps',
-      'Delivered Najiz core-ui, a shared component library of 40+ reusable components, reducing duplicate UI code and production support tickets by 40%',
-      'Promoted to Frontend Lead and currently leading 3 cross-functional squads simultaneously',
-      'Established CI/CD pipeline standards including pre-merge test enforcement, improving release reliability',
-      'Standardised MFE architecture documentation adopted across all frontend teams at MoJ',
-    ],
-    technologies: [
-      'Vue 2',
       'Vue 3',
       'TypeScript',
-      'Vite',
-      'CDN',
       'Micro-Frontends',
+      'Module Federation',
       'Azure DevOps',
-      'Docker',
-      'NPM package',
     ],
-    orbitIndex: 3,
-    prominence: 'featured',
+    isCurrent: true,
+    color: '#FF00E5',
   },
 ];
+
+/** Quick lookup by experience ID */
+export const experienceMap = new Map(experience.map((e) => [e.id, e]));

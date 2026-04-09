@@ -9,22 +9,41 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Active Theory monochrome palette
-        'bg-deep': '#000000',
-        'bg-surface': '#0a0a0a',
-        'accent-cyan': '#ffffff',
-        'accent-violet': '#7c3aed',
-        'accent-green': '#10b981',
-        'text-primary': '#e2e8f0',
-        'text-muted': '#555555',
+        void: '#030308',
+        surface: '#0A0A1A',
+        'neon-cyan': '#00F0FF',
+        'neon-magenta': '#FF00E5',
+        'neon-amber': '#FFB800',
+        'text-primary': '#E0E0FF',
+        'text-muted': '#6B7194',
       },
       fontFamily: {
-        syne: ['var(--font-syne)', 'sans-serif'],
+        orbitron: ['var(--font-orbitron)', 'sans-serif'],
         mono: ['var(--font-jetbrains-mono)', 'monospace'],
+        exo: ['var(--font-exo2)', 'sans-serif'],
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+      },
+      animation: {
+        'pulse-neon': 'pulseNeon 2s ease-in-out infinite',
+        flicker: 'flicker 0.15s ease-in-out infinite alternate',
+        ripple: 'ripple 0.8s ease-out forwards',
+      },
+      keyframes: {
+        pulseNeon: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.7' },
+        },
+        flicker: {
+          '0%': { opacity: '0.95' },
+          '100%': { opacity: '1' },
+        },
+        ripple: {
+          '0%': { transform: 'scale(0)', opacity: '1' },
+          '100%': { transform: 'scale(4)', opacity: '0' },
+        },
       },
     },
   },

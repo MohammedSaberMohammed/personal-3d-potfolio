@@ -1,27 +1,28 @@
 import type { Metadata } from 'next';
-import { Syne, JetBrains_Mono } from 'next/font/google';
+import { Orbitron, JetBrains_Mono, Exo_2 } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 import { siteMeta } from '@/data/meta';
 import { personal } from '@/data/personal';
 
-/**
- * Syne font — display/headings per constitution Art IV §4.3
- */
-const syne = Syne({
+const orbitron = Orbitron({
   subsets: ['latin'],
-  variable: '--font-syne',
-  weight: ['400', '600', '700', '800'],
+  variable: '--font-orbitron',
+  weight: ['400', '500', '600', '700', '800', '900'],
   display: 'swap',
 });
 
-/**
- * JetBrains Mono — UI labels, code, metadata per constitution Art IV §4.3
- */
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-jetbrains-mono',
   weight: ['400', '500'],
+  display: 'swap',
+});
+
+const exo2 = Exo_2({
+  subsets: ['latin'],
+  variable: '--font-exo2',
+  weight: ['300', '400', '500', '600', '700'],
   display: 'swap',
 });
 
@@ -41,6 +42,8 @@ export const metadata: Metadata = {
     'saudi arabia',
     'mena',
     'portfolio',
+    '3d portfolio',
+    'cyberpunk',
   ],
   openGraph: {
     type: 'website',
@@ -61,7 +64,6 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-/** JSON-LD structured data — Person schema per T068 */
 const personJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -83,19 +85,14 @@ const personJsonLd = {
   ],
 };
 
-/**
- * Root layout — provides font CSS variables, metadata, and JSON-LD schema.
- * Canvas and UI layers are loaded client-side via page.tsx.
- */
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${syne.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${orbitron.variable} ${jetbrainsMono.variable} ${exo2.variable}`}>
       <head>
-        {/* Preconnect to detect-gpu benchmark CDN to reduce GPU tier detection latency */}
         <link rel="preconnect" href="https://unpkg.com" crossOrigin="anonymous" />
         <Script
           id="person-jsonld"
@@ -103,8 +100,21 @@ export default function RootLayout({
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
+        {/* Easter egg: DevTools console message */}
+        <Script
+          id="devtools-easter-egg"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              console.log('%c\\n  _   _                    ____  _     _        _      _   \\n | \\\\ | | ___  ___  _ __  |  _ \\\\(_)___| |_ _ __(_) ___| |_ \\n |  \\\\| |/ _ \\\\/ _ \\\\| \\'_ \\\\ | | | | / __| __| \\'__| |/ __| __|\\n | |\\\\  |  __/ (_) | | | || |_| | \\\\__ \\\\ |_| |  | | (__| |_ \\n |_| \\\\_|\\\\___|\\\\___/|_| |_||____/|_|___/\\\\__|_|  |_|\\\\___|\\\\__|\\n', 'color: #00F0FF; font-family: monospace;');
+              console.log('%c You found the DevTools easter egg! 🥚', 'color: #FFB800; font-size: 14px;');
+              console.log('%c Built by Mohammed Saber — Senior Frontend Engineer & Tech Lead', 'color: #FF00E5;');
+              console.log('%c https://mohammedsaber.dev', 'color: #00F0FF;');
+            `,
+          }}
+        />
       </head>
-      <body>{children}</body>
+      <body className="bg-void text-text-primary font-exo">{children}</body>
     </html>
   );
 }

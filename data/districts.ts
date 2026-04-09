@@ -1,0 +1,245 @@
+import type { District } from './types';
+import { INTERACTION, XP } from '@/lib/constants';
+
+/**
+ * 5 explorable districts in the Neon District cyberpunk city.
+ * Arranged around Neon Plaza (central hub).
+ *
+ * City layout (top-down, Z-up):
+ *
+ *            The Archive (north)
+ *                  |
+ *   The Forge -- NEON PLAZA -- The Mainframe
+ *                  |
+ *          The Signal Tower (south)
+ */
+export const districts: District[] = [
+  {
+    id: 'neon-plaza',
+    name: 'Neon Plaza',
+    icon: '\u{1F3D9}',
+    description: 'Central hub — the glowing heart of the city',
+    bounds: { min: [-8, -8], max: [8, 8] },
+    spawnPoint: [0, 0, 0],
+    interactables: [],
+    ambientColor: '#00F0FF',
+  },
+  {
+    id: 'the-forge',
+    name: 'The Forge',
+    icon: '\u{1F528}',
+    description: 'Workshop district — explore projects',
+    bounds: { min: [-28, -8], max: [-10, 8] },
+    spawnPoint: [-15, 0, 0],
+    interactables: [
+      {
+        id: 'forge-terminal-najiz',
+        type: 'holographic-terminal',
+        position: [-16, 0, -4],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'najiz',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'Najiz Platform',
+      },
+      {
+        id: 'forge-terminal-saip',
+        type: 'holographic-terminal',
+        position: [-20, 0, 0],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'saip',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'SAIP Hub',
+      },
+      {
+        id: 'forge-terminal-mnar',
+        type: 'holographic-terminal',
+        position: [-16, 0, 4],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'mnar',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'Mnar Platform',
+      },
+      {
+        id: 'forge-terminal-tanafos',
+        type: 'holographic-terminal',
+        position: [-24, 0, -4],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'tanafos',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'Tanafos System',
+      },
+      {
+        id: 'forge-terminal-gdpt',
+        type: 'holographic-terminal',
+        position: [-24, 0, 4],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'gdpt-licenses',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'GDPT Licenses',
+      },
+      {
+        id: 'forge-terminal-npm',
+        type: 'holographic-terminal',
+        position: [-20, 0, 6],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'npm-packages',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'NPM Packages',
+      },
+    ],
+    ambientColor: '#00F0FF',
+  },
+  {
+    id: 'the-archive',
+    name: 'The Archive',
+    icon: '\u{1F4DA}',
+    description: 'Data corridor — walk through career history',
+    bounds: { min: [-8, 10], max: [8, 30] },
+    spawnPoint: [0, 0, 15],
+    interactables: [
+      {
+        id: 'archive-pillar-sheenvalue',
+        type: 'data-pillar',
+        position: [-3, 0, 14],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'sheenvalue-freelance',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'SheenValue / Freelance',
+      },
+      {
+        id: 'archive-pillar-tvtc',
+        type: 'data-pillar',
+        position: [3, 0, 18],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'tvtc',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'TVTC',
+      },
+      {
+        id: 'archive-pillar-tamkeen',
+        type: 'data-pillar',
+        position: [-3, 0, 22],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'tamkeen',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'Tamkeen Technologies',
+      },
+      {
+        id: 'archive-pillar-moj',
+        type: 'data-pillar',
+        position: [3, 0, 26],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'moj-ksa',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'Ministry of Justice',
+      },
+    ],
+    ambientColor: '#00F0FF',
+  },
+  {
+    id: 'the-mainframe',
+    name: 'The Mainframe',
+    icon: '\u{26A1}',
+    description: 'Server room — explore the skill graph',
+    bounds: { min: [10, -8], max: [28, 8] },
+    spawnPoint: [15, 0, 0],
+    interactables: [
+      {
+        id: 'mainframe-node-frontend',
+        type: 'skill-node',
+        position: [14, 1.5, -3],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'frontend-core',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'Frontend Core',
+      },
+      {
+        id: 'mainframe-node-state',
+        type: 'skill-node',
+        position: [18, 2, 0],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'state-management',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'State Management',
+      },
+      {
+        id: 'mainframe-node-arch',
+        type: 'skill-node',
+        position: [22, 1.5, 3],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'architecture',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'Architecture',
+      },
+      {
+        id: 'mainframe-node-styling',
+        type: 'skill-node',
+        position: [14, 2, 3],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'styling',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'Styling',
+      },
+      {
+        id: 'mainframe-node-backend',
+        type: 'skill-node',
+        position: [22, 1, -3],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'backend-awareness',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'Backend Awareness',
+      },
+      {
+        id: 'mainframe-node-perf',
+        type: 'skill-node',
+        position: [18, 2.5, -5],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'performance',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'Performance & Quality',
+      },
+      {
+        id: 'mainframe-node-leadership',
+        type: 'skill-node',
+        position: [18, 2.5, 5],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'leadership',
+        xpReward: XP.TERMINAL_INTERACT,
+        label: 'Leadership',
+      },
+    ],
+    ambientColor: '#00F0FF',
+  },
+  {
+    id: 'the-signal-tower',
+    name: 'The Signal Tower',
+    icon: '\u{1F4E1}',
+    description: 'Communication tower — get in touch',
+    bounds: { min: [-8, -28], max: [8, -10] },
+    spawnPoint: [0, 0, -15],
+    interactables: [
+      {
+        id: 'signal-contact',
+        type: 'contact-terminal',
+        position: [0, 0, -18],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'contact',
+        xpReward: XP.CONTACT_FORM,
+        label: 'Send Message',
+      },
+      {
+        id: 'signal-cv',
+        type: 'cv-terminal',
+        position: [4, 0, -16],
+        interactionRadius: INTERACTION.DEFAULT_RADIUS,
+        contentKey: 'cv',
+        xpReward: XP.CV_VIEW,
+        label: 'Download CV',
+      },
+    ],
+    ambientColor: '#FFB800',
+  },
+];
+
+/** Quick lookup map by district ID */
+export const districtMap = new Map(districts.map((d) => [d.id, d]));
