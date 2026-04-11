@@ -2,256 +2,106 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Neon District — Cyberpunk design tokens */
+/* ═══ COLOR TOKENS ═══ */
 :root {
-  --void: #030308;
-  --surface: #0a0a1a;
-  --neon-cyan: #00f0ff;
-  --neon-magenta: #ff00e5;
-  --neon-purple: #8b00ff;
-  --neon-amber: #ffb800;
-  --neon-green: #00ff41;
-  --text-primary: #e0e0ff;
-  --text-muted: #6b7194;
-  --bg-hue: 200;
+  --void: #0f0f10;
+  --surface: #1a1a1c;
+  --text: #e8e6e1;
+  --text-muted: #6b6b6b;
+  --accent: #c9a96e;
+  --accent-rgb: 201, 169, 110;
 }
 
-/* Base reset */
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
-
+/* ═══ BASE ═══ */
 html {
-  scroll-behavior: auto;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-  background-color: var(--void);
-  color: var(--text-primary);
-  font-family: var(--font-exo2), sans-serif;
-}
-
-/* Scroll sections */
-.scroll-section {
-  min-height: 100vh;
-  position: relative;
-  z-index: 2;
-}
-
-.scroll-section-pin {
-  will-change: transform;
-}
-
-/* Scrollbar styling — cyberpunk neon */
-::-webkit-scrollbar {
-  width: 4px;
-}
-
-::-webkit-scrollbar-track {
+  scroll-behavior: smooth;
   background: var(--void);
+  color: var(--text);
 }
 
+body {
+  font-family: var(--font-jetbrains), 'JetBrains Mono', monospace;
+  background: var(--void);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar {
+  width: 3px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 240, 255, 0.3);
-  border-radius: 2px;
+  background: rgba(var(--accent-rgb), 0.2);
+  border-radius: 3px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 240, 255, 0.5);
+  background: rgba(var(--accent-rgb), 0.35);
 }
 
-/* Focus states — WCAG 2.1 AA */
-*:focus-visible {
-  outline: 2px solid var(--neon-cyan);
-  outline-offset: 2px;
+/* ═══ SELECTION ═══ */
+::selection {
+  background: rgba(var(--accent-rgb), 0.15);
+  color: var(--text);
 }
 
-/* Glass panel utility */
-.glass-panel {
-  background: rgba(10, 10, 26, 0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 240, 255, 0.15);
-}
-
-/* Neon text glow utility */
-.neon-text-cyan {
-  text-shadow:
-    0 0 7px rgba(0, 240, 255, 0.7),
-    0 0 20px rgba(0, 240, 255, 0.4),
-    0 0 40px rgba(0, 240, 255, 0.2);
-}
-
-.neon-text-magenta {
-  text-shadow:
-    0 0 7px rgba(255, 0, 229, 0.7),
-    0 0 20px rgba(255, 0, 229, 0.4),
-    0 0 40px rgba(255, 0, 229, 0.2);
-}
-
-.neon-text-amber {
-  text-shadow:
-    0 0 7px rgba(255, 184, 0, 0.7),
-    0 0 20px rgba(255, 184, 0, 0.4),
-    0 0 40px rgba(255, 184, 0, 0.2);
-}
-
-.neon-text-green {
-  text-shadow:
-    0 0 7px rgba(0, 255, 65, 0.7),
-    0 0 20px rgba(0, 255, 65, 0.4),
-    0 0 40px rgba(0, 255, 65, 0.2);
-}
-
-.neon-text-purple {
-  text-shadow:
-    0 0 7px rgba(139, 0, 255, 0.7),
-    0 0 20px rgba(139, 0, 255, 0.4),
-    0 0 40px rgba(139, 0, 255, 0.2);
-}
-
-/* Zone transition flash overlay */
-.zone-flash {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 5;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-/* Glitch text animation */
-.glitch-text {
-  position: relative;
-}
-
-.glitch-text::before,
-.glitch-text::after {
-  content: attr(data-text);
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.glitch-text::before {
-  color: var(--neon-cyan);
-  animation: glitch-shift 3s infinite;
-  clip-path: polygon(0 0, 100% 0, 100% 33%, 0 33%);
-}
-
-.glitch-text::after {
-  color: var(--neon-magenta);
-  animation: glitch-shift 3s infinite reverse;
-  clip-path: polygon(0 67%, 100% 67%, 100% 100%, 0 100%);
-}
-
-@keyframes glitch-shift {
-  0%,
-  90%,
-  100% {
-    transform: translate(0);
-  }
-  92% {
-    transform: translate(-3px, 1px);
-  }
-  94% {
-    transform: translate(3px, -1px);
-  }
-  96% {
-    transform: translate(-1px, 2px);
-  }
-  98% {
-    transform: translate(2px, -2px);
-  }
-}
-
-/* Ripple animation */
-@keyframes rippleExpand {
-  to {
-    transform: scale(4);
-    opacity: 0;
-  }
-}
-
-/* Typewriter cursor blink (V6) */
-@keyframes blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-
-/* HUD frame rotation (V6 — used by HudFrame layer groups) */
+/* ═══ ANIMATIONS ═══ */
 @keyframes hudRotate {
-  from {
-    transform: rotate(0deg);
-  }
   to {
     transform: rotate(360deg);
   }
 }
 
-/* ============================================================
- * Layer 1 — Ambient breathing background
- * Slowly pulsing radial gradient that lives behind everything.
- * Per V6 rule: Layer 1 must never stop or the page feels dead.
- * ============================================================ */
-.ambient-breathing {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 70% 60% at 25% 30%, rgba(0, 240, 255, 0.07), transparent 60%),
-    radial-gradient(ellipse 60% 50% at 75% 70%, rgba(139, 0, 255, 0.06), transparent 60%),
-    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(255, 0, 229, 0.04), transparent 70%);
-  animation: ambientBreathe 14s ease-in-out infinite alternate;
-  will-change: opacity, transform, filter;
-  /* Layer 2 — per-section hue shift driven from useScrollProgress.
-   * Subtracting the base hue (200) keeps Plaza's natural cyan tint at 0deg. */
-  filter: hue-rotate(calc((var(--bg-hue, 200) - 200) * 1deg));
-  transition: filter 1.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes ambientBreathe {
-  0% {
-    opacity: 0.7;
-    transform: scale(1) translate(0, 0);
+@keyframes cursorBlink {
+  0%,
+  100% {
+    opacity: 1;
   }
   50% {
-    opacity: 1;
-    transform: scale(1.06) translate(-1%, 1%);
-  }
-  100% {
-    opacity: 0.85;
-    transform: scale(1.02) translate(1%, -1%);
+    opacity: 0;
   }
 }
 
-/* ============================================================
- * Layer 1 — Gradient mesh blobs (zone atmosphere)
- * 600px circles, blur(120px), softly colored, drifting via GSAP.
- * One per zone. Crossfade opacity follows active section.
- * ============================================================ */
-.zone-blob {
-  position: fixed;
-  width: 600px;
-  height: 600px;
-  border-radius: 50%;
-  filter: blur(120px);
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity;
+/* ═══ FONT UTILITIES ═══ */
+.font-orbitron {
+  font-family: var(--font-orbitron), 'Orbitron', sans-serif;
+}
+.font-mono {
+  font-family: var(--font-jetbrains), 'JetBrains Mono', monospace;
+}
+
+/* ═══ COLOR UTILITIES ═══ */
+.text-text {
+  color: var(--text);
+}
+.text-text-muted {
+  color: var(--text-muted);
+}
+.text-accent {
+  color: var(--accent);
+}
+.bg-void {
+  background: var(--void);
+}
+.bg-surface {
+  background: var(--surface);
+}
+
+/* ═══ GLASS UTILITIES ═══ */
+.glass {
+  background: rgba(26, 26, 28, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+}
+
+.glass-pill {
+  background: rgba(26, 26, 28, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
 }

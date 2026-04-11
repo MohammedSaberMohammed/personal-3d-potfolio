@@ -1,39 +1,27 @@
 'use client';
 
-/**
- * V6 typewriter cycling text — types/erases through an array of words forever.
- *
- * Per V6 spec timings:
- *   - Type:  150ms / char
- *   - Hold:  3000ms
- *   - Erase: 80ms / char
- *   - Pause between words: 400ms
- *
- * Used as the center text inside HudFrame.
- */
-
 import { useEffect, useRef, useState } from 'react';
 
 interface TypewriterCycleProps {
   words: string[];
-  typeMs?: number;
-  holdMs?: number;
-  eraseMs?: number;
-  pauseMs?: number;
-  className?: string;
+  typeSpeed?: number;
+  holdTime?: number;
+  eraseSpeed?: number;
+  pauseTime?: number;
   cursorColor?: string;
+  className?: string;
 }
 
 type Phase = 'typing' | 'holding' | 'erasing' | 'pausing';
 
 export default function TypewriterCycle({
   words,
-  typeMs = 150,
-  holdMs = 3000,
-  eraseMs = 80,
-  pauseMs = 400,
+  typeSpeed = 150,
+  holdTime = 3000,
+  eraseSpeed = 80,
+  pauseTime = 400,
+  cursorColor = '#00FF41',
   className = '',
-  cursorColor = 'currentColor',
 }: TypewriterCycleProps) {
   const [text, setText] = useState('');
   const indexRef = useRef(0);
@@ -53,15 +41,15 @@ export default function TypewriterCycle({
         setText(word.slice(0, charRef.current));
         if (charRef.current >= word.length) {
           phaseRef.current = 'holding';
-          timer = setTimeout(tick, holdMs);
+          timer = setTimeout(tick, holdTime);
           return;
         }
-        timer = setTimeout(tick, typeMs);
+        timer = setTimeout(tick, typeSpeed);
         return;
       }
       if (phase === 'holding') {
         phaseRef.current = 'erasing';
-        timer = setTimeout(tick, eraseMs);
+        timer = setTimeout(tick, eraseSpeed);
         return;
       }
       if (phase === 'erasing') {
@@ -69,34 +57,34 @@ export default function TypewriterCycle({
         setText(word.slice(0, charRef.current));
         if (charRef.current <= 0) {
           phaseRef.current = 'pausing';
-          timer = setTimeout(tick, pauseMs);
+          timer = setTimeout(tick, pauseTime);
           return;
         }
-        timer = setTimeout(tick, eraseMs);
+        timer = setTimeout(tick, eraseSpeed);
         return;
       }
       if (phase === 'pausing') {
         indexRef.current = (indexRef.current + 1) % words.length;
         phaseRef.current = 'typing';
         charRef.current = 0;
-        timer = setTimeout(tick, typeMs);
+        timer = setTimeout(tick, typeSpeed);
         return;
       }
     };
 
-    timer = setTimeout(tick, typeMs);
+    timer = setTimeout(tick, typeSpeed);
     return () => clearTimeout(timer);
-  }, [words, typeMs, holdMs, eraseMs, pauseMs]);
+  }, [words, typeSpeed, holdTime, eraseSpeed, pauseTime]);
 
   return (
     <span className={className}>
       {text}
       <span
-        className="inline-block w-[2px] ml-[1px] align-baseline animate-[blink_0.8s_step-end_infinite]"
+        className="inline-block w-[2px] ml-[1px] align-bottom"
         style={{
           height: '1em',
           background: cursorColor,
-          boxShadow: `0 0 8px ${cursorColor}`,
+          animation: 'cursorBlink 0.8s step-end infinite',
         }}
         aria-hidden="true"
       />

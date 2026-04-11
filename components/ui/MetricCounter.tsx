@@ -1,63 +1,60 @@
 'use client';
 
-/**
- * Layer 2 — Animated metric counter that rolls up from 0 on scroll-into-view.
- *
- * Uses GSAP `snap: { innerText: 1 }` to count integers.
- * Per V5/V6 spec, used for project achievement metrics like "140+", "177".
- */
-
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import { useRef, useEffect, useState } from 'react';
 
 interface MetricCounterProps {
   target: number;
   suffix?: string;
-  prefix?: string;
   duration?: number;
   className?: string;
+}
+
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - t, 3);
 }
 
 export default function MetricCounter({
   target,
   suffix = '',
-  prefix = '',
-  duration = 2,
-  className = '',
+  duration = 1500,
+  className,
 }: MetricCounterProps) {
-  const ref = useRef<HTMLSpanElement>(null);
+  const [value, setValue] = useState(0);
+  const hasTriggered = useRef(false);
+  const containerRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const el = ref.current;
+    const el = containerRef.current;
     if (!el) return;
 
-    const obj = { value: 0 };
-    const tween = gsap.to(obj, {
-      value: target,
-      duration,
-      ease: 'power2.out',
-      snap: { value: 1 },
-      onUpdate: () => {
-        el.textContent = `${prefix}${obj.value}${suffix}`;
-      },
-      scrollTrigger: {
-        trigger: el,
-        start: 'top 85%',
-        toggleActions: 'play none none reset',
-      },
-    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !hasTriggered.current) {
+          hasTriggered.current = true;
+          const startTime = performance.now();
 
-    return () => {
-      tween.kill();
-    };
-  }, [target, suffix, prefix, duration]);
+          const tick = (now: number) => {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = easeOutCubic(progress);
+            setValue(Math.round(eased * target));
+            if (progress < 1) requestAnimationFrame(tick);
+          };
+
+          requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.5 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [target, duration]);
 
   return (
-    <span ref={ref} className={className}>
-      {prefix}0{suffix}
+    <span ref={containerRef} className={className}>
+      {value}
+      {suffix}
     </span>
   );
 }

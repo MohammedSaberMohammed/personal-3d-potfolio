@@ -1,17 +1,17 @@
-/**
- * Entry point for the Neon District cyberpunk portfolio.
- * Server Component that dynamically imports the game shell (client-only).
- * Shows LoadingScreen while R3F initializes.
- */
-
-import dynamic from 'next/dynamic';
-import LoadingScreen from '@/components/ui/LoadingScreen';
-
-const NeonDistrictShell = dynamic(() => import('@/components/ui/NeonDistrictShell'), {
-  ssr: false,
-  loading: () => <LoadingScreen />,
-});
+import HeroSection from '@/components/sections/HeroSection';
+import ProjectsSection from '@/components/sections/ProjectsSection';
+import ExperienceSection from '@/components/sections/ExperienceSection';
+import SkillsSection from '@/components/sections/SkillsSection';
+import ContactSection from '@/components/sections/ContactSection';
 
 export default function Home() {
-  return <NeonDistrictShell />;
+  return (
+    <main>
+      <HeroSection />
+      <ProjectsSection />
+      <ExperienceSection />
+      <SkillsSection />
+      <ContactSection />
+    </main>
+  );
 }
