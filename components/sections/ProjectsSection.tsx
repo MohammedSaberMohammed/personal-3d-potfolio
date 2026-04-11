@@ -23,10 +23,11 @@ export default function ProjectsSection() {
     if (total === 0) return;
 
     const ctx = gsap.context(() => {
-      // Initial state: hide all layers except first
+      // Initial state
       layers.forEach((layer, i) => {
         if (i > 0) gsap.set(layer, { autoAlpha: 0, y: 80 });
-        gsap.set(layer.querySelectorAll('.title-char'), { opacity: 0, y: 10 });
+        gsap.set(layer.querySelectorAll('.title-char'), { opacity: 0 });
+        gsap.set(layer.querySelectorAll('.type-cursor'), { autoAlpha: 0 });
         gsap.set(layer.querySelectorAll('.content-anim'), { opacity: 0, y: 30 });
         const v = layer.querySelector('.scene-visual');
         if (v) gsap.set(v, { opacity: 0, scale: 1.08 });
@@ -48,68 +49,67 @@ export default function ProjectsSection() {
       layers.forEach((layer, i) => {
         const base = i * per;
         const chars = layer.querySelectorAll('.title-char');
+        const cursor = layer.querySelector('.type-cursor');
         const content = layer.querySelectorAll('.content-anim');
         const visual = layer.querySelector('.scene-visual');
         const bg = layer.querySelector('.project-bg');
+        const charCount = chars.length;
 
         // ── ENTER ──
         const enterStart = i === 0 ? 0 : Math.max(0, base - per * 0.15);
 
         if (i > 0) {
-          // Layer slides up from below (slower = depth parallax)
           tl.to(
             layer,
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: per * 0.35,
-              ease: 'power2.out',
-            },
+            { autoAlpha: 1, y: 0, duration: per * 0.35, ease: 'power2.out' },
             enterStart
           );
         }
 
-        // Background glow fades in
+        // Background glow
         if (bg) {
           tl.to(bg, { opacity: 1, duration: per * 0.3 }, enterStart);
         }
 
-        // Typewriter: chars appear one by one
+        // ── TYPEWRITER: cursor appears, chars snap on one-by-one ──
+        const typeStart = enterStart + per * 0.06;
+        const charStagger = 0.012;
+        const typeDuration = charStagger * charCount;
+
+        // Show cursor
+        if (cursor) {
+          tl.to(cursor, { autoAlpha: 1, duration: 0.001 }, typeStart);
+        }
+
+        // Chars snap visible one at a time
         tl.to(
           chars,
           {
             opacity: 1,
-            y: 0,
-            stagger: 0.005,
-            duration: per * 0.22,
-            ease: 'power3.out',
+            stagger: charStagger,
+            duration: 0.001,
+            ease: 'steps(1)',
           },
-          enterStart + per * 0.06
+          typeStart
         );
+
+        // Hide cursor after last char
+        if (cursor) {
+          tl.to(cursor, { autoAlpha: 0, duration: 0.001 }, typeStart + typeDuration + 0.01);
+        }
 
         // Content staggers in
         tl.to(
           content,
-          {
-            opacity: 1,
-            y: 0,
-            stagger: 0.025,
-            duration: per * 0.2,
-            ease: 'power3.out',
-          },
-          enterStart + per * 0.14
+          { opacity: 1, y: 0, stagger: 0.025, duration: per * 0.2, ease: 'power3.out' },
+          typeStart + typeDuration * 0.5
         );
 
         // Visual scales in
         if (visual) {
           tl.to(
             visual,
-            {
-              opacity: 1,
-              scale: 1,
-              duration: per * 0.28,
-              ease: 'power3.out',
-            },
+            { opacity: 1, scale: 1, duration: per * 0.28, ease: 'power3.out' },
             enterStart + per * 0.08
           );
         }
@@ -118,56 +118,30 @@ export default function ProjectsSection() {
         if (i < total - 1) {
           const exitStart = base + per * 0.62;
 
-          // Content exits fast (parallax: moves more distance)
+          // Chars snap off
           tl.to(
             chars,
             {
               opacity: 0,
-              y: -15,
-              stagger: 0.002,
-              duration: per * 0.22,
+              stagger: 0.004,
+              duration: 0.001,
+              ease: 'steps(1)',
             },
             exitStart
           );
 
-          tl.to(
-            content,
-            {
-              opacity: 0,
-              y: -50,
-              stagger: 0.01,
-              duration: per * 0.22,
-            },
-            exitStart
-          );
+          tl.to(content, { opacity: 0, y: -50, stagger: 0.01, duration: per * 0.22 }, exitStart);
 
           if (visual) {
-            tl.to(
-              visual,
-              {
-                opacity: 0,
-                y: -35,
-                scale: 0.96,
-                duration: per * 0.26,
-              },
-              exitStart
-            );
+            tl.to(visual, { opacity: 0, y: -35, scale: 0.96, duration: per * 0.26 }, exitStart);
           }
 
           if (bg) {
             tl.to(bg, { opacity: 0, duration: per * 0.25 }, exitStart + per * 0.05);
           }
 
-          // Layer slides up fast (parallax: exits faster than next enters)
-          tl.to(
-            layer,
-            {
-              autoAlpha: 0,
-              y: -100,
-              duration: per * 0.32,
-            },
-            exitStart + per * 0.06
-          );
+          // Layer parallax exit
+          tl.to(layer, { autoAlpha: 0, y: -100, duration: per * 0.32 }, exitStart + per * 0.06);
         }
       });
     }, container);
@@ -220,13 +194,27 @@ export default function ProjectsSection() {
 
                 <h3
                   className="font-orbitron font-bold leading-tight"
-                  style={{ fontSize: 'clamp(28px, 3.5vw, 52px)', color: project.color }}
+                  style={{
+                    fontSize: 'clamp(28px, 3.5vw, 52px)',
+                    color: project.color,
+                  }}
                 >
                   {project.name.split('').map((char, ci) => (
                     <span key={ci} className="title-char inline-block">
                       {char === ' ' ? '\u00A0' : char}
                     </span>
                   ))}
+                  <span
+                    className="type-cursor inline-block ml-0.5"
+                    style={{
+                      width: '2px',
+                      height: '0.85em',
+                      background: project.color,
+                      verticalAlign: 'baseline',
+                      animation: 'cursorBlink 0.6s step-end infinite',
+                    }}
+                    aria-hidden="true"
+                  />
                 </h3>
 
                 <p
