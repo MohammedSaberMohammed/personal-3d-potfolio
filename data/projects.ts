@@ -18,7 +18,7 @@ export const projects: Project[] = [
     tagline:
       "Saudi Arabia's national judicial platform powering 140+ e-services across 177 courts.",
     role: 'Frontend Lead — architecture, design system, CI/CD standards, 3-squad leadership',
-    color: '#C9A96E',
+    color: '#4ADE80',
     technologies: [
       'React',
       'TypeScript',
@@ -46,7 +46,7 @@ export const projects: Project[] = [
     name: 'SAIP',
     tagline: "Saudi Arabia's intellectual property hub serving the MENA region.",
     role: 'Senior Frontend Engineer — frontend architecture, component library, RTL/i18n',
-    color: '#C9A96E',
+    color: '#67E8F9',
     technologies: ['React', 'TypeScript', 'Redux', 'MUI', 'SCSS', 'i18n / RTL'],
     achievements: [
       'Built accessible component library with full RTL support',
@@ -64,7 +64,7 @@ export const projects: Project[] = [
     name: 'Mnar',
     tagline: 'KSA-wide training marketplace bridging web and mobile.',
     role: 'Senior Frontend Engineer — web UI architecture, React/React Native shared layer',
-    color: '#C9A96E',
+    color: '#C084FC',
     technologies: ['React', 'TypeScript', 'React Native', 'Redux', 'SCSS', 'REST APIs'],
     achievements: [
       'Shared 60% of business logic between web and mobile',
@@ -81,7 +81,7 @@ export const projects: Project[] = [
     name: 'Tanafos',
     tagline: 'Electronic procurement platform for B2B and non-profit sectors.',
     role: 'Senior Frontend Engineer — Vue.js architecture, supplier portal, admin dashboard',
-    color: '#C9A96E',
+    color: '#FCD34D',
     technologies: ['Vue.js', 'TypeScript', 'Pinia', 'Vuetify', 'SCSS', 'REST APIs'],
     achievements: [
       'Architected supplier portal with real-time bidding',
@@ -95,7 +95,7 @@ export const projects: Project[] = [
     name: 'GDPT Licenses',
     tagline: 'Government e-services portal for vocational license management.',
     role: 'Frontend Developer — full frontend ownership, API integration',
-    color: '#C9A96E',
+    color: '#F9A8D4',
     technologies: ['Vue.js', 'Vuex', 'TypeScript', 'SCSS', 'REST APIs'],
     achievements: [
       'Sole frontend developer delivering 3 TVTC applications',
@@ -109,7 +109,7 @@ export const projects: Project[] = [
     name: 'npm Packages',
     tagline: 'Open-source React utilities: infinite-scroll and protected-routes.',
     role: 'Author & Maintainer — design, implementation, documentation, publishing',
-    color: '#C9A96E',
+    color: '#7DD3FC',
     technologies: ['React', 'TypeScript', 'npm', 'Webpack', 'Rollup', 'Jest'],
     achievements: [
       'Published 2 open-source packages to npm registry',

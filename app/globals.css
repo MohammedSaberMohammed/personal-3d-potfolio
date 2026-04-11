@@ -26,6 +26,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Subtle warm vignette on background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 30%,
+    rgba(30, 28, 24, 0.4) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
 /* ═══ SCROLLBAR ═══ */
 ::-webkit-scrollbar {
   width: 3px;

@@ -3,8 +3,7 @@
 import { useRef, useLayoutEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { projects, type Project } from '@/data/projects';
-import { ACCENT } from '@/lib/constants';
+import { projects } from '@/data/projects';
 import HudTechRing from '@/components/ui/HudTechRing';
 import MetricCounter from '@/components/ui/MetricCounter';
 
@@ -12,184 +11,290 @@ gsap.registerPlugin(ScrollTrigger);
 
 const FEATURED = projects.slice(0, 3);
 
-interface ProjectSceneProps {
-  project: Project;
-  index: number;
-  total: number;
-}
-
-function ProjectScene({ project, index, total }: ProjectSceneProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const reversed = index % 2 !== 0;
+export default function ProjectsSection() {
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+    const container = containerRef.current;
+    if (!container) return;
 
-    const contentEls = section.querySelectorAll('.scene-anim');
-    const visual = section.querySelector('.scene-visual');
+    const layers = container.querySelectorAll<HTMLElement>('.project-layer');
+    const total = layers.length;
+    if (total === 0) return;
 
     const ctx = gsap.context(() => {
+      // Initial state: hide all layers except first
+      layers.forEach((layer, i) => {
+        if (i > 0) gsap.set(layer, { autoAlpha: 0, y: 80 });
+        gsap.set(layer.querySelectorAll('.title-char'), { opacity: 0, y: 10 });
+        gsap.set(layer.querySelectorAll('.content-anim'), { opacity: 0, y: 30 });
+        const v = layer.querySelector('.scene-visual');
+        if (v) gsap.set(v, { opacity: 0, scale: 1.08 });
+      });
+
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: section,
+          trigger: container,
           start: 'top top',
-          end: '+=150%',
+          end: `+=${total * 150}%`,
           pin: true,
           scrub: 1,
           anticipatePin: 1,
         },
       });
 
-      // Enter (0 → 0.3)
-      tl.fromTo(
-        contentEls,
-        { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, stagger: 0.06, duration: 0.3, ease: 'power3.out' },
-        0
-      );
+      const per = 1 / total;
 
-      tl.fromTo(
-        visual,
-        { scale: 1.08, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.3, ease: 'power3.out' },
-        0.05
-      );
+      layers.forEach((layer, i) => {
+        const base = i * per;
+        const chars = layer.querySelectorAll('.title-char');
+        const content = layer.querySelectorAll('.content-anim');
+        const visual = layer.querySelector('.scene-visual');
+        const bg = layer.querySelector('.project-bg');
 
-      // Hold + subtle visual drift (0.3 → 0.7)
-      if (visual) {
-        tl.to(visual, { y: -12, duration: 0.4, ease: 'none' }, 0.3);
-      }
+        // ── ENTER ──
+        const enterStart = i === 0 ? 0 : Math.max(0, base - per * 0.15);
 
-      // Exit (0.7 → 1.0)
-      tl.to(
-        contentEls,
-        {
-          y: -30,
-          opacity: 0,
-          stagger: 0.02,
-          duration: 0.3,
-        },
-        0.7
-      );
+        if (i > 0) {
+          // Layer slides up from below (slower = depth parallax)
+          tl.to(
+            layer,
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: per * 0.35,
+              ease: 'power2.out',
+            },
+            enterStart
+          );
+        }
 
-      if (visual) {
-        tl.to(visual, { opacity: 0, y: -30, duration: 0.3 }, 0.7);
-      }
-    }, section);
+        // Background glow fades in
+        if (bg) {
+          tl.to(bg, { opacity: 1, duration: per * 0.3 }, enterStart);
+        }
+
+        // Typewriter: chars appear one by one
+        tl.to(
+          chars,
+          {
+            opacity: 1,
+            y: 0,
+            stagger: 0.005,
+            duration: per * 0.22,
+            ease: 'power3.out',
+          },
+          enterStart + per * 0.06
+        );
+
+        // Content staggers in
+        tl.to(
+          content,
+          {
+            opacity: 1,
+            y: 0,
+            stagger: 0.025,
+            duration: per * 0.2,
+            ease: 'power3.out',
+          },
+          enterStart + per * 0.14
+        );
+
+        // Visual scales in
+        if (visual) {
+          tl.to(
+            visual,
+            {
+              opacity: 1,
+              scale: 1,
+              duration: per * 0.28,
+              ease: 'power3.out',
+            },
+            enterStart + per * 0.08
+          );
+        }
+
+        // ── EXIT (not last) ──
+        if (i < total - 1) {
+          const exitStart = base + per * 0.62;
+
+          // Content exits fast (parallax: moves more distance)
+          tl.to(
+            chars,
+            {
+              opacity: 0,
+              y: -15,
+              stagger: 0.002,
+              duration: per * 0.22,
+            },
+            exitStart
+          );
+
+          tl.to(
+            content,
+            {
+              opacity: 0,
+              y: -50,
+              stagger: 0.01,
+              duration: per * 0.22,
+            },
+            exitStart
+          );
+
+          if (visual) {
+            tl.to(
+              visual,
+              {
+                opacity: 0,
+                y: -35,
+                scale: 0.96,
+                duration: per * 0.26,
+              },
+              exitStart
+            );
+          }
+
+          if (bg) {
+            tl.to(bg, { opacity: 0, duration: per * 0.25 }, exitStart + per * 0.05);
+          }
+
+          // Layer slides up fast (parallax: exits faster than next enters)
+          tl.to(
+            layer,
+            {
+              autoAlpha: 0,
+              y: -100,
+              duration: per * 0.32,
+            },
+            exitStart + per * 0.06
+          );
+        }
+      });
+    }, container);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      className="h-screen relative overflow-hidden"
-      style={{
-        background:
-          'radial-gradient(ellipse 70% 50% at 50% 50%, rgba(26,26,28,0.8) 0%, #0F0F10 70%)',
-      }}
+    <div
+      ref={containerRef}
+      id="section-projects"
+      className="h-screen relative overflow-hidden bg-void"
     >
-      {/* Project counter */}
-      <div
-        className="absolute top-8 right-8 md:right-12 font-mono text-xs text-text-muted opacity-40"
-        aria-hidden="true"
-      >
-        {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-      </div>
+      {FEATURED.map((project, index) => {
+        const reversed = index % 2 !== 0;
 
-      <div className="absolute inset-0 flex items-center">
-        <div
-          className={`max-w-7xl mx-auto w-full px-8 md:px-16 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center`}
-        >
-          {/* Text content */}
-          <div className={`space-y-6 ${reversed ? 'lg:order-2' : ''}`}>
-            <div className="scene-anim">
-              <span className="font-mono text-[10px] tracking-widest uppercase text-text-muted">
-                {project.role.split('—')[0].trim()}
-              </span>
-            </div>
-
-            <h3
-              className="scene-anim font-orbitron font-bold leading-tight"
-              style={{
-                fontSize: 'clamp(28px, 3.5vw, 52px)',
-                color: 'var(--accent)',
-              }}
-            >
-              {project.name}
-            </h3>
-
-            <p className="scene-anim font-mono text-sm text-text-muted leading-relaxed max-w-md">
-              {project.tagline}
-            </p>
-
-            {project.metrics && project.metrics.length > 0 && (
-              <div className="scene-anim flex gap-8">
-                {project.metrics.map((m) => (
-                  <div key={m.label}>
-                    <div
-                      className="font-orbitron text-2xl font-bold"
-                      style={{ color: 'var(--accent)' }}
-                    >
-                      <MetricCounter target={m.value} suffix={m.suffix} />
-                    </div>
-                    <div className="font-mono text-[9px] tracking-widest uppercase text-text-muted mt-1">
-                      {m.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="scene-anim flex flex-wrap gap-2">
-              {project.technologies.slice(0, 6).map((tech) => (
-                <span
-                  key={tech}
-                  className="font-mono text-[10px] px-3 py-1 border rounded text-text-muted"
-                  style={{ borderColor: 'rgba(255,255,255,0.06)' }}
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-
-            <button
-              className="scene-anim font-mono text-xs tracking-widest uppercase px-6 py-3 border rounded transition-colors duration-300 hover:bg-[rgba(201,169,110,0.06)]"
-              style={{ borderColor: 'rgba(201, 169, 110, 0.2)', color: 'var(--accent)' }}
-            >
-              View Case Study
-            </button>
-          </div>
-
-          {/* Visual */}
+        return (
           <div
-            className={`scene-visual hidden lg:flex justify-center ${reversed ? 'lg:order-1' : ''}`}
+            key={project.id}
+            className="project-layer absolute inset-0 flex items-center"
             style={{ willChange: 'transform, opacity' }}
           >
-            <HudTechRing size={340} color={ACCENT} techs={project.technologies.slice(0, 6)} />
+            {/* Per-project ambient glow */}
+            <div
+              className="project-bg absolute inset-0 pointer-events-none opacity-0"
+              style={{
+                background: `radial-gradient(ellipse 65% 45% at 50% 50%, ${project.color}0C 0%, transparent 70%)`,
+              }}
+            />
+
+            {/* Counter */}
+            <div
+              className="absolute top-8 right-8 md:right-12 font-mono text-xs opacity-30"
+              style={{ color: project.color }}
+            >
+              {String(index + 1).padStart(2, '0')} / {String(FEATURED.length).padStart(2, '0')}
+            </div>
+
+            <div className="max-w-7xl mx-auto w-full px-8 md:px-16 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+              {/* Text */}
+              <div className={`space-y-6 ${reversed ? 'lg:order-2' : ''}`}>
+                <div className="content-anim">
+                  <span
+                    className="font-mono text-[10px] tracking-widest uppercase"
+                    style={{ color: project.color, opacity: 0.6 }}
+                  >
+                    {project.role.split('—')[0].trim()}
+                  </span>
+                </div>
+
+                <h3
+                  className="font-orbitron font-bold leading-tight"
+                  style={{ fontSize: 'clamp(28px, 3.5vw, 52px)', color: project.color }}
+                >
+                  {project.name.split('').map((char, ci) => (
+                    <span key={ci} className="title-char inline-block">
+                      {char === ' ' ? '\u00A0' : char}
+                    </span>
+                  ))}
+                </h3>
+
+                <p
+                  className="content-anim font-mono text-sm leading-relaxed max-w-md"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  {project.tagline}
+                </p>
+
+                {project.metrics && project.metrics.length > 0 && (
+                  <div className="content-anim flex gap-8">
+                    {project.metrics.map((m) => (
+                      <div key={m.label}>
+                        <div
+                          className="font-orbitron text-2xl font-bold"
+                          style={{ color: project.color }}
+                        >
+                          <MetricCounter target={m.value} suffix={m.suffix} />
+                        </div>
+                        <div className="font-mono text-[9px] tracking-widest uppercase text-text-muted mt-1">
+                          {m.label}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="content-anim flex flex-wrap gap-2">
+                  {project.technologies.slice(0, 6).map((tech) => (
+                    <span
+                      key={tech}
+                      className="font-mono text-[10px] px-3 py-1 border rounded text-text-muted"
+                      style={{ borderColor: `${project.color}20` }}
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+
+                <button
+                  className="content-anim font-mono text-xs tracking-widest uppercase px-6 py-3 border rounded transition-colors duration-300"
+                  style={{ borderColor: `${project.color}30`, color: project.color }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = `${project.color}0A`;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'transparent';
+                  }}
+                >
+                  View Case Study
+                </button>
+              </div>
+
+              {/* Visual */}
+              <div
+                className={`scene-visual hidden lg:flex justify-center ${reversed ? 'lg:order-1' : ''}`}
+                style={{ willChange: 'transform, opacity' }}
+              >
+                <HudTechRing
+                  size={340}
+                  color={project.color}
+                  techs={project.technologies.slice(0, 6)}
+                />
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-
-      {/* Bottom line divider */}
-      <div
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 h-px w-full max-w-4xl"
-        style={{
-          background:
-            'linear-gradient(90deg, transparent, rgba(255,255,255,0.04) 50%, transparent)',
-        }}
-      />
-    </section>
-  );
-}
-
-export default function ProjectsSection() {
-  return (
-    <div id="section-projects">
-      {FEATURED.map((project, index) => (
-        <ProjectScene key={project.id} project={project} index={index} total={FEATURED.length} />
-      ))}
+        );
+      })}
     </div>
   );
 }
